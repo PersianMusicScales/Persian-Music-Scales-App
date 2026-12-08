@@ -1110,7 +1110,7 @@ function parseNote(note) {
 const pianoLaunch = document.getElementById("scaleKeyboardButton");
 const pianoDialog = document.getElementById("scaleKeyboardDialog");
 const pianoKeys = document.getElementById("scaleKeyboardKeys");
-const pianoTitle = document.getElementById("scaleKeyboardTitle");
+const pianoTitle = document.getElementById("scaleKeyboardTitleText");
 const pianoClose = document.getElementById("scaleKeyboardClose");
 const pianoStatus = document.getElementById("scaleKeyboardStatus");
 const pianoRange = document.getElementById("scaleKeyboardRange");
@@ -1150,7 +1150,8 @@ function refreshScaleKeyboard() {
   pianoLaunch.setAttribute("aria-label", copy.open);
   pianoLaunch.title = copy.open;
   pianoTitle.textContent = copy.title + " · " + translations[currentLanguage].scales[scaleSelector.value];
-  pianoClose.textContent = copy.close;
+  pianoClose.setAttribute("aria-label", copy.close);
+  pianoClose.title = copy.close;
   const showShortcuts = desktopPiano.matches;
   pianoHelp.textContent = showShortcuts ? copy.desktop + " A S D F G H J K" + (pianoOctaves === 2 ? " / Q W E R T Y U." : ".") : copy.touch;
   pianoRange.setAttribute("aria-label", copy.range);
@@ -1163,7 +1164,8 @@ function refreshScaleKeyboard() {
   pianoDialog.dataset.octaves = String(pianoOctaves);
   pianoDialog.classList.toggle("piano-desktop-input", showShortcuts);
   currentPianoNotes = selectedPianoNotes(pianoOctaves);
-  pianoKeys.replaceChildren(...currentPianoNotes.map((pitch, index) => {
+  const activeIndex = pianoKeys.contains(document.activeElement) ? Number(document.activeElement.dataset.degree) : -1;
+  const keys = currentPianoNotes.map((pitch, index) => {
     const key = document.createElement("button");
     key.type = "button";
     key.className = "scale-piano-key";
@@ -1173,7 +1175,7 @@ function refreshScaleKeyboard() {
     key.dataset.cents = String(pitch.cents);
     key.dataset.hz = String(pitch.hz);
     key.setAttribute("aria-label", pitch.label + " · " + pitch.cents + " cents");
-    const parts = [["piano-degree", String(index + 1)], ["piano-note", pitch.label], ["piano-cents", pitch.cents + "¢"]];
+    const parts = [["piano-note", pitch.label], ["piano-cents", pitch.cents + "¢"]];
     if (showShortcuts) {
       parts.push(["piano-shortcut", pianoShortcuts[index].toUpperCase()]);
       key.setAttribute("aria-keyshortcuts", pianoShortcuts[index].toUpperCase());
@@ -1185,7 +1187,15 @@ function refreshScaleKeyboard() {
       key.append(span);
     }
     return key;
-  }));
+  });
+  const rows = [keys.slice(0, 8), keys.slice(8)].filter(row => row.length).map((row, i) => {
+    const group = document.createElement("div");
+    group.className = "scale-piano-row" + (i ? " scale-piano-upper" : "");
+    group.append(...row);
+    return group;
+  });
+  pianoKeys.replaceChildren(...rows);
+  if (activeIndex >= 0) keys[Math.min(activeIndex, keys.length - 1)]?.focus({ preventScroll: true });
 }
 function tapScaleKey(key) {
   if (!key) return;
@@ -1196,12 +1206,27 @@ function tapScaleKey(key) {
   setTimeout(() => key.classList.remove("key-sounding"), 440);
   piano.tap(pitch).catch(pianoError);
 }
-pianoLaunch.addEventListener("click", () => {
+function revealPianoDock() {
+  const panel = pianoDialog.getBoundingClientRect();
+  const nav = document.querySelector(".bottom-nav")?.getBoundingClientRect();
+  const bottom = (nav?.top ?? window.innerHeight) - 10;
+  // No fixed overlay: scroll only as far as necessary on short screens.
+  if (panel.bottom > bottom) window.scrollBy({ top: panel.bottom - bottom, behavior: "instant" });
+  else if (panel.top < 0) window.scrollBy({ top: panel.top - 10, behavior: "instant" });
+}
+function setPianoDockOpen(open) {
   piano.stop();
-  refreshScaleKeyboard();
-  if (!pianoDialog.open) pianoDialog.showModal();
-  pianoKeys.querySelector("button")?.focus({ preventScroll: true });
-});
+  pianoDialog.hidden = !open;
+  pianoLaunch.setAttribute("aria-expanded", String(open));
+  if (open) {
+    refreshScaleKeyboard();
+    pianoKeys.querySelector("button")?.focus({ preventScroll: true });
+    revealPianoDock();
+  } else {
+    pianoLaunch.focus();
+  }
+}
+pianoLaunch.addEventListener("click", () => setPianoDockOpen(pianoDialog.hidden));
 pianoRange.addEventListener("click", event => {
   const button = event.target.closest("button[data-octaves]");
   if (!button) return;
@@ -1210,13 +1235,10 @@ pianoRange.addEventListener("click", event => {
   piano.stop();
   pianoOctaves = count;
   refreshScaleKeyboard();
+  revealPianoDock();
 });
 desktopPiano.addEventListener?.("change", refreshScaleKeyboard);
-pianoClose.addEventListener("click", () => pianoDialog.close());
-pianoDialog.addEventListener("close", () => {
-  piano.stop();
-  pianoLaunch.focus({ preventScroll: true });
-});
+pianoClose.addEventListener("click", () => setPianoDockOpen(false));
 pianoKeys.addEventListener("pointerdown", event => {
   const key = event.target.closest("button[data-degree]");
   if (!key || event.button !== 0) return;
@@ -1229,11 +1251,17 @@ pianoKeys.addEventListener("click", event => {
   if (key && event.detail === 0) tapScaleKey(key);
 });
 pianoDialog.addEventListener("keydown", event => {
+  if (event.key === "Escape") {
+    event.preventDefault();
+    event.stopPropagation();
+    setPianoDockOpen(false);
+    return;
+  }
   if (!desktopPiano.matches || event.ctrlKey || event.altKey || event.metaKey || event.isComposing) return;
   const index = pianoShortcuts.indexOf(event.key.toLowerCase());
   if (index < 0 || index >= currentPianoNotes.length || event.key.length !== 1) return;
   event.preventDefault();
-  if (!event.repeat) tapScaleKey(pianoKeys.children[index]);
+  if (!event.repeat) tapScaleKey(pianoKeys.querySelectorAll(".scale-piano-key")[index]);
 });
 window.addEventListener("persian-scale-change", () => {
   piano.stop();

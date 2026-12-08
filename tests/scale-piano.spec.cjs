@@ -129,3 +129,32 @@ test("keyboard launcher respects reduced motion", async ({ page }) => {
   await page.goto("/index.html?lang=en", { waitUntil: "domcontentloaded" });
   await expect(page.locator(".scale-keyboard-badge")).toHaveCSS("animation-name", "none");
 });
+
+test("floating dock sits below controls without a modal, and updates while open", async ({page}) => {
+  await page.goto("/index.html?lang=en", {waitUntil:"domcontentloaded"});
+  const launch = page.locator("#scaleKeyboardButton"), panel = page.locator("#scaleKeyboardDialog");
+  const controls = page.locator(".play-button-container"), circle = page.locator("#circleContainer");
+  const original = await circle.boundingBox();
+  await launch.click();
+  await expect(launch).toHaveAttribute("aria-expanded","true");
+  await expect(panel).toBeVisible();
+  expect(await page.locator("dialog#scaleKeyboardDialog").count()).toBe(0);
+  expect(await panel.evaluate(el => el.previousElementSibling.classList.contains("play-button-container"))).toBe(true);
+  await expect(panel.locator(".scale-piano-row")).toHaveCount(1);
+  await expect(panel.locator(".scale-piano-row button")).toHaveCount(8);
+  const a = await controls.boundingBox(), b = await panel.boundingBox();
+  expect(b.y).toBeGreaterThanOrEqual(a.y+a.height-1);
+  await panel.getByRole("button",{name:"2 octaves",exact:true}).click();
+  await expect(panel.locator(".scale-piano-row").first().locator("button")).toHaveCount(8);
+  await expect(panel.locator(".scale-piano-row").last().locator("button")).toHaveCount(7);
+  expect(await panel.locator(".scale-piano-key").last().getAttribute("data-cents")).toBe("2400");
+  await page.locator("#scaleSelector").selectOption("mahur");
+  await expect(panel).toBeVisible();
+  await expect(panel.locator(".scale-piano-key").nth(1)).toHaveAttribute("data-cents","200");
+  const after = await circle.boundingBox();
+  expect(after.width).toBeCloseTo(original.width,1);
+  expect(after.height).toBeCloseTo(original.height,1);
+  await launch.click();
+  await expect(panel).toBeHidden();
+  await expect(launch).toHaveAttribute("aria-expanded","false");
+});

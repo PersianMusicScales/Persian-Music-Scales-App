@@ -1,0 +1,31 @@
+const {test,expect}=require("@playwright/test");
+test("public metadata, original favicon and installation previews are consistent",async({page})=>{
+ await page.goto("/index.html?lang=en",{waitUntil:"domcontentloaded"});
+ await expect(page).toHaveTitle("Persian Music Scales – Dastgah, Microtones & Scale Analyzer");
+ await expect(page.locator("head link[rel=canonical]")).toHaveAttribute("href","https://persianmusicscales.github.io/Persian-Music-Scales-App/");
+ await expect(page.locator('head meta[property="og:title"]')).toHaveAttribute("content","Persian Music Scales – Dastgah, Microtones & Scale Analyzer");
+ await expect(page.locator('head meta[property="og:site_name"]')).toHaveAttribute("content","Persian Music Scales");
+ await expect(page.locator('head link[rel=icon][sizes="96x96"]')).toHaveAttribute("href","assets/icons/icon-96x96.png");
+ await expect(page.locator(".manual-override")).toHaveAttribute("data-nosnippet","");
+ const graph=await page.locator('script[type="application/ld+json"]').evaluateAll(nodes=>nodes.flatMap(n=>{const parsed=JSON.parse(n.textContent);return parsed["@graph"]||[parsed]}));
+ expect(graph.some(x=>x["@type"]==="WebSite"&&x.name==="Persian Music Scales")).toBeTruthy();
+ expect(graph.some(x=>x["@type"]==="WebPage"&&x.primaryImageOfPage)).toBeTruthy();
+ const manifest=await (await page.request.get("/manifest.json")).json();
+ expect(manifest.theme_color).toBe("#faf3e6");
+ expect(manifest.background_color).toBe("#faf3e6");
+ expect(manifest.icons.some(x=>x.src==="assets/icons/icon-192x192.png")).toBeTruthy();
+ for(const shot of manifest.screenshots){
+  const size=await page.evaluate(src=>new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img.naturalWidth+"x"+img.naturalHeight);img.onerror=reject;img.src=src}),"/"+shot.src);
+  expect(size,shot.src).toBe(shot.sizes);
+ }
+ const social=await page.request.get("/assets/images/og-image.jpg");
+ expect(social.ok()).toBeTruthy();
+ const preview=page.locator(".project-preview img");
+ await preview.scrollIntoViewIfNeeded();
+ await expect.poll(()=>preview.evaluate(img=>img.complete&&img.naturalWidth>0)).toBeTruthy();
+ await page.goto("/htmls/guide.html?lang=en",{waitUntil:"domcontentloaded"});
+ await expect(page.locator("head link[rel=canonical]")).toHaveAttribute("href","https://persianmusicscales.github.io/Persian-Music-Scales-App/htmls/guide.html");
+ await expect(page.locator('head meta[property="og:url"]')).toHaveAttribute("content","https://persianmusicscales.github.io/Persian-Music-Scales-App/htmls/guide.html");
+ await page.goto("/htmls/offline.html",{waitUntil:"domcontentloaded"});
+ await expect(page.locator('head meta[name=robots]')).toHaveAttribute("content","noindex");
+});

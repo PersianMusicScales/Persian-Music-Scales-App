@@ -84,7 +84,14 @@ def matrix_hash(values):
 
 
 def recipe_hash():
-    return hashlib.sha256(Path(v4_features.__file__).read_text(encoding="utf-8").encode()).hexdigest()
+    source = Path(v4_features.__file__)
+    helper = source.with_name("ffmpeg_input.py")
+    digest = hashlib.sha256()
+    for path in (source, helper):
+        digest.update(path.name.encode("utf-8") + b"\0")
+        digest.update(path.read_bytes())
+        digest.update(b"\0")
+    return digest.hexdigest()
 
 
 def development_vector(archive, info, cache, audio_file):

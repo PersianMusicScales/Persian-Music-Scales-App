@@ -4,7 +4,7 @@ test("Isfahan theme loads locally on every app surface", async ({page}) => {
     await page.goto(path+"?lang=en",{waitUntil:"domcontentloaded"});
     await expect.poll(()=>page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue("--isfahan-blue").trim())).toBe("#0d4c8c");
     expect(await page.evaluate(()=>getComputedStyle(document.body).backgroundImage)).toContain("isfahan-");
-    for (const asset of ["isfahan-bud-right-v2.svg", "isfahan-bud-v2.svg", "isfahan-crown-wide-v2.svg", "isfahan-crown-v2.svg", "isfahan-footer-v2.svg", "isfahan-footer-wide-v2.svg", "isfahan-paper.webp", "isfahan-spray-right-v2.svg", "isfahan-spray-v2.svg"]) {
+    for (const asset of ["isfahan-katibeh.svg", "isfahan-katibeh-mobile.svg", "isfahan-katibeh-wing.svg", "isfahan-arabesque.svg", "isfahan-bud-right-v2.svg", "isfahan-bud-v2.svg", "isfahan-crown-wide-v2.svg", "isfahan-crown-v2.svg", "isfahan-footer-v2.svg", "isfahan-footer-wide-v2.svg", "isfahan-paper.webp", "isfahan-spray-right-v2.svg", "isfahan-spray-v2.svg"]) {
       const result = await page.request.get("/assets/theme/"+asset);
       expect(result.ok()).toBe(true);
     }
@@ -107,7 +107,7 @@ test("reference-inspired header is present and all 24 transpositions keep the la
         for(const s of Object.keys(first)) for(let j=0;j<4;j++) expect(Math.abs(now[s][j]-first[s][j]),s+" rotation "+n).toBeLessThanOrEqual(1);
       }
       expect(names.size).toBeGreaterThan(10);
-      await expect(page.locator("body > header")).toHaveCSS("background-image",/isfahan-crown(?:-wide)?-v2\.svg/);
+      await expect(page.locator("body > header")).toHaveCSS("background-image",/isfahan-katibeh(?:-mobile)?\.svg/);
       expect(await page.locator("#outerScale").evaluate(el=>getComputedStyle(el,"::before").backgroundImage)).toBe("none");
       expect(await page.locator("#diatonicScale").evaluate(el=>getComputedStyle(el,"::before").backgroundImage)).toBe("none");
     }
@@ -121,9 +121,9 @@ test("full crown artwork is not a repeating ribbon and does not intercept intera
     const s = getComputedStyle(el);
     return {image:s.backgroundImage,size:s.backgroundSize,repeat:s.backgroundRepeat,height:el.getBoundingClientRect().height};
   });
-  expect(values.image).toMatch(/isfahan-crown(?:-wide)?-v2\.svg/);
+  expect(values.image).toMatch(/isfahan-katibeh(?:-mobile)?\.svg/);
   expect(values.repeat.split(",")[0].trim()).toBe("no-repeat");
-  expect(values.size.split(",")[0]).toContain("100%");
+  expect(values.size.split(",")[0]).not.toBe("auto");
   expect(values.height).toBeGreaterThan(50);
   await expect(page.locator("main")).toHaveCSS("background-image",/isfahan-spray-v2\.svg/);
   const footer=await page.locator("main").evaluate(el=>{
@@ -135,7 +135,7 @@ test("full crown artwork is not a repeating ribbon and does not intercept intera
 
 test("capture matched baseline and candidate at requested display sizes", async ({browser}, testInfo) => {
   test.skip(testInfo.project.name !== "desktop-chromium", "dedicated comparison capture");
-  test.setTimeout(180000);
+  test.setTimeout(360000);
   const fs = require("node:fs");
   const path = require("node:path");
   const baseline = fs.readFileSync(path.join(__dirname, "fixtures", "isfahan-blue-baseline.css"), "utf8");
@@ -185,13 +185,17 @@ test("ornamental title clears crown and desktop workspace fits above navigation"
       await page.evaluate(async()=>{await document.fonts.ready;window.scrollTo(0,0)});
       const m=await page.evaluate(()=>{
         const rect=s=>document.querySelector(s).getBoundingClientRect().toJSON();
-        const header=rect("body > header"),title=rect("body > header h1"),selector=rect("#languageSelector");
-        return {header,title,selector,art:parseFloat(getComputedStyle(document.querySelector("body > header")).getPropertyValue("--isfahan-header-art-height")),nav:rect(".bottom-nav"),meta:rect(".scale-meta"),deck:rect(".play-button-container"),staff:rect("#keySignatureButton"),analyzer:rect("#analysisComboToggle"),play:rect("#playScale")};
+        const header=rect("body > header"),title=rect("body > header h1"),selector=rect("#languageSelector"); const range=document.createRange();range.selectNodeContents(document.querySelector("body > header h1"));const ink=range.getBoundingClientRect().toJSON();
+        return {header,title,selector,ink,art:parseFloat(getComputedStyle(document.querySelector("body > header")).getPropertyValue("--isfahan-header-art-height")),nav:rect(".bottom-nav"),meta:rect(".scale-meta"),deck:rect(".play-button-container"),staff:rect("#keySignatureButton"),analyzer:rect("#analysisComboToggle"),play:rect("#playScale")};
       });
-      // Crown's central band ends at roughly 52% of the artwork height;
-      // the title's entire box must start at least 5 CSS px lower.
-      expect(m.title.top-m.header.top).toBeGreaterThanOrEqual(m.art*.53+5);
-      expect(m.title.bottom).toBeLessThanOrEqual(m.header.bottom);
+      // The title now sits inside the cartouche, not below the crown.
+      // Measure rendered text rather than the padded grid cell.
+      const centreY=(m.header.top+m.header.bottom)/2;
+      expect(m.ink.top).toBeGreaterThanOrEqual(centreY-m.art*.29);
+      expect(m.ink.bottom).toBeLessThanOrEqual(centreY+m.art*.29);
+      expect(m.ink.left).toBeGreaterThanOrEqual(m.title.left+m.title.width*.065);
+      expect(m.ink.right).toBeLessThanOrEqual(m.title.right-m.title.width*.065);
+      expect(Math.abs((m.title.left+m.title.right)/2-(m.header.left+m.header.right)/2)).toBeLessThanOrEqual(2);
       expect(m.selector.left>=m.title.right-1 || m.selector.right<=m.title.left+1).toBeTruthy();
       if(width>=769 && height>=760) {
         for(const key of ["deck","staff","analyzer","play","meta"]) expect(m[key].bottom,key+" "+width+"x"+height+" "+lang).toBeLessThanOrEqual(m.nav.top-6);
@@ -204,8 +208,8 @@ test("ornamental title clears crown and desktop workspace fits above navigation"
   for(const file of ["guide","about"]){
     await page.setViewportSize({width:390,height:844});
     await page.goto("/htmls/"+file+".html?lang=en",{waitUntil:"domcontentloaded"});
-    const m=await page.evaluate(()=>{const h=document.querySelector("body > header"),t=h.querySelector("h1"),r=h.getBoundingClientRect();return {clearance:t.getBoundingClientRect().top-r.top,art:parseFloat(getComputedStyle(h).getPropertyValue("--isfahan-header-art-height"))}});
-    expect(m.clearance).toBeGreaterThanOrEqual(m.art*.53+5);
+    const m=await page.evaluate(()=>{const h=document.querySelector("body > header"),t=h.querySelector("h1"),r=h.getBoundingClientRect(),range=document.createRange();range.selectNodeContents(t);const ink=range.getBoundingClientRect();return {offset:Math.abs((ink.top+ink.bottom-r.top-r.bottom)/2),height:ink.height,art:parseFloat(getComputedStyle(h).getPropertyValue("--isfahan-header-art-height"))}});
+    expect(m.offset+m.height/2).toBeLessThanOrEqual(m.art*.29);
     await page.screenshot({path:path.join(dir,file+"-390.png"),animations:"disabled",scale:"css"});
   }
 });

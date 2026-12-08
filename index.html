@@ -313,10 +313,10 @@
                   data-analyzer-text="comboTitle">Analyze a Track or Your Singing</button>
           <div id="analysisComboOptions" class="analysis-combo-options" hidden>
             <div id="microphoneActionSlot" class="analysis-mic-slot">
-              <button id="quickScaleFinderButton" class="analysis-combo-option" type="button">
+              <button id="quickScaleFinderButton" class="analysis-combo-option" type="button" aria-describedby="audioControlsPrivacy">
                 <span id="quickScaleFinderLabel" aria-live="polite" data-analyzer-text="microphoneOption">Microphone</span>
               </button>
-              <button id="quickRecordingStartButton" class="analysis-combo-option mic-inline-record" type="button" hidden>● Record</button>
+              <button id="quickRecordingStartButton" class="analysis-combo-option mic-inline-record" type="button" aria-describedby="audioControlsPrivacy" hidden>● Record</button>
               <div id="micSwipeControl" class="mic-inline-swipe" hidden aria-label="Recording in progress">
                 <span class="mic-swipe-side mic-swipe-cancel" aria-hidden="true"><b>← ×</b><small id="micSwipeCancelLabel">Cancel</small></span>
                 <span class="mic-swipe-side mic-swipe-analyze" aria-hidden="true"><b>✓ →</b><small id="micSwipeAnalyzeLabel">Analyze</small></span>
@@ -342,6 +342,7 @@
         </button>
       </div>
     </div>
+    <p id="audioControlsPrivacy" class="analyzer-help" style="text-align:center; margin:4px auto; font-size:.75rem;"><span data-analyzer-text="localAudioPrivacy">Audio stays in your browser for analysis.</span> <a href="reference/privacy.html" data-analyzer-text="privacyLink">Privacy & analytics</a></p>
     <section id="currentScaleSummary" class="visually-hidden" aria-live="polite" aria-atomic="true">
       <h2>Current scale model</h2>
       <p id="currentScaleSummaryText">Shur — cumulative pitch positions: 0, 150, 300, 500, 700, 800 and 1000 cents from the selected tonic.</p>
@@ -451,7 +452,7 @@
         </div>
 
         <input id="trackFileInput" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac,.webm" hidden>
-        <div id="audioDropZone" class="audio-drop-zone" role="button" tabindex="0">
+        <div id="audioDropZone" class="audio-drop-zone" role="button" tabindex="0" aria-describedby="uploadAudioPrivacy">
           <div>
             <span class="drop-icon" aria-hidden="true">♫</span>
             <strong data-analyzer-text="choose">Choose or drop an audio file</strong>
@@ -459,6 +460,7 @@
           </div>
         </div>
 
+        <p id="uploadAudioPrivacy" class="analyzer-help"><span data-analyzer-text="localAudioPrivacy">Audio stays in your browser for analysis.</span> <a href="reference/privacy.html" data-analyzer-text="privacyLink">Privacy & analytics</a></p>
         <div class="analyzer-input-divider" data-analyzer-text="exampleDivider">or try the built-in example</div>
         <button id="loadExampleTrackButton" class="example-track-button" type="button">
           <span class="example-track-icon" aria-hidden="true">▶</span>

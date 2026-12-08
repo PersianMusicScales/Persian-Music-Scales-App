@@ -15,14 +15,29 @@ async function openAnalyzer(page) {
 async function checkResultAndPlayback(page) {
   const drawer=page.locator("#audioAnalyzerDrawer"), play=page.locator("#trackPlayPauseButton");
   await expect(page.locator("#bestMatch")).toHaveClass(/visible/,{timeout:90000});
-  // Automatic playback may close the drawer; either path is valid in WebKit.
-  if(await drawer.getAttribute("aria-hidden")==="false") await page.locator("#closeAudioAnalyzer").click();
-  await page.locator("#analysisViewResults").click();
+  // Wait for the actual autoplay outcome, not the earlier best-match render.
+  // Successful autoplay schedules an automatic drawer close; a blocked
+  // autoplay instead exposes the Play control with its attention class.
+  const close=page.locator("#closeAudioAnalyzer");
+  const results=page.locator("#analysisViewResults");
+  await expect.poll(async () => {
+    if(await drawer.getAttribute("aria-hidden")==="true") return "closed";
+    if(await play.evaluate(el => el.classList.contains("attention"))) return "manual";
+    return "pending";
+  },{timeout:30000}).toMatch(/^(closed|manual)$/);
+  if(await drawer.getAttribute("aria-hidden")==="false") {
+    await expect(play).toBeEnabled();
+    await play.click();
+    await expect(play).toHaveClass(/\bplaying\b/,{timeout:15000});
+    await close.click();
+    await expect(drawer).toHaveAttribute("aria-hidden","true");
+  }
+  await expect(results).toBeInViewport();
+  await results.click();
   await expect(drawer).toHaveAttribute("aria-hidden","false");
   await expect(play).toBeEnabled();
-  if(!(await play.getAttribute("class")||"").split(/\s+/).includes("playing")) await play.click();
   await expect(play).toHaveClass(/\bplaying\b/,{timeout:15000});
-  await page.locator("#closeAudioAnalyzer").click();
+  await close.click();
   await expect(drawer).toHaveAttribute("aria-hidden","true");
 }
 test("WebKit uploads WAV and plays the detected result", async ({page})=>{

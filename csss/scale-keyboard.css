@@ -1,28 +1,85 @@
-/* Floating launch and modal only: no circle, notation or action-deck geometry changes. */
-.scale-keyboard-launch {
-  position: fixed; bottom: calc(86px + env(safe-area-inset-bottom, 0px));
-  left: max(12px, env(safe-area-inset-left, 0px)); z-index: 110;
-  display: grid; place-items: center; width: 48px; height: 48px;
-  border: 1px solid #774953; border-radius: 50%; color: #774953;
-  background: #fffaf5; box-shadow: 0 3px 12px #23171d33; cursor: pointer;
+/* The launcher floats above the notation card; it does not participate in the
+   action grid or change the circle, notation, or existing player dimensions. */
+.key-signature-widget .scale-keyboard-launch {
+  position: absolute; inset: auto; bottom: calc(100% - 3px); left: 50%;
+  transform: translateX(-50%); z-index: 2; display: grid; place-items: center;
+  width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%;
+  background: transparent; color: #774953; cursor: pointer; touch-action: manipulation;
 }
-.scale-keyboard-launch:focus-visible, .scale-keyboard-dialog button:focus-visible { outline: 3px solid #48625f; outline-offset: 3px; }
+.key-signature-widget .scale-keyboard-launch:hover { background: transparent; }
+.scale-keyboard-badge {
+  display: grid; place-items: center; width: 34px; height: 34px;
+  border: 1px solid #92636b; border-radius: 50%; box-sizing: border-box;
+  background: rgba(255,250,245,.94); color: #774953;
+  box-shadow: 0 3px 9px #23171d33, 0 0 12px #f7e7c65c;
+  animation: scale-keyboard-float 3s ease-in-out infinite;
+}
+@keyframes scale-keyboard-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+.scale-keyboard-launch:hover .scale-keyboard-badge,
+.scale-keyboard-launch:focus-visible .scale-keyboard-badge { animation-play-state: paused; }
+.scale-keyboard-launch:focus-visible, .scale-keyboard-dialog button:focus-visible {
+  outline: 3px solid #48625f; outline-offset: 3px;
+}
 .scale-keyboard-dialog {
-  box-sizing: border-box; width: min(680px, calc(100% - 24px)); max-height: calc(100dvh - 32px);
-  padding: clamp(14px, 3vw, 24px); margin: auto; overflow: auto;
-  background: #fffaf5; color: #30272b; border: 1px solid #774953; border-radius: 18px;
-  box-shadow: 0 16px 70px #17121c50; font: 1rem/1.45 system-ui, sans-serif;
+  box-sizing: border-box; width: min(660px, calc(100% - 24px)); max-height: calc(100dvh - 28px);
+  padding: clamp(14px, 3vw, 22px); margin: auto; overflow: auto;
+  background: rgba(255,250,245,.88); color: #30272b;
+  border: 1px solid rgba(119,73,83,.52); border-radius: 20px;
+  box-shadow: 0 14px 58px #17121c45; font: 1rem/1.45 system-ui, sans-serif;
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
 }
-.scale-keyboard-dialog::backdrop { background: #17121c85; }
+.scale-keyboard-dialog[open] { animation: scale-keyboard-arrive .2s ease-out; }
+.scale-keyboard-dialog[data-octaves="2"] { width: min(730px, calc(100% - 24px)); }
+@keyframes scale-keyboard-arrive {
+  from { opacity: 0; transform: translateY(6px) scale(.985); }
+  to { opacity: 1; transform: none; }
+}
+.scale-keyboard-dialog::backdrop { background: rgba(23,18,28,.25); }
 .scale-keyboard-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.scale-keyboard-header h2 { font-size: 1.15rem; margin: 0; }
-.scale-keyboard-header button { color: #774953; background: transparent; border: 1px solid #774953; border-radius: 8px; padding: 8px 12px; cursor: pointer; }
-#scaleKeyboardHelp { font-size: .85rem; margin: 12px 0; }
-.scale-piano-keys { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; }
-.scale-piano-key { min-width: 0; min-height: 120px; padding: 8px 4px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; gap: 4px; background: white; color: #30272b; border: 1px solid #b9a2a3; border-bottom: 4px solid #774953; border-radius: 8px; touch-action: manipulation; cursor: pointer; }
-.scale-piano-key:first-child, .scale-piano-key:last-child { background: #f7e7c6; }
-.scale-piano-key.key-sounding, .scale-piano-key:active { background: #774953; color: #fff; transform: translateY(2px); }
-.piano-degree, .piano-cents, .piano-shortcut { font-size: .72rem; }
-.piano-note { font-size: clamp(.72rem, 2vw, 1rem); font-weight: 700; overflow-wrap: anywhere; }
-#scaleKeyboardStatus { min-height: 1em; margin: 8px 0 0; font-size: .8rem; }
-@media (max-width: 540px) { .scale-piano-keys { grid-template-columns: repeat(4, minmax(0, 1fr)); } .scale-piano-key { min-height: 88px; } }
+.scale-keyboard-header h2 { font-size: 1.08rem; margin: 0; }
+.scale-keyboard-header button {
+  color: #774953; background: rgba(255,255,255,.55); border: 1px solid #92636b;
+  border-radius: 10px; min-height: 40px; padding: 7px 12px; cursor: pointer;
+}
+.scale-keyboard-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 9px 14px; margin: 12px 0; }
+.scale-keyboard-range {
+  display: inline-flex; gap: 3px; border: 1px solid rgba(119,73,83,.3);
+  border-radius: 999px; padding: 3px; background: rgba(119,73,83,.07);
+}
+.scale-keyboard-range button {
+  border: 0; border-radius: 999px; padding: 7px 13px; min-height: 37px;
+  background: transparent; color: #774953; font: 600 .8rem/1.1 system-ui,sans-serif; cursor: pointer;
+}
+.scale-keyboard-range button[aria-pressed="true"] { background: #774953; color: #fff; box-shadow: 0 2px 6px #77495330; }
+#scaleKeyboardHelp { font-size: .79rem; margin: 0; color: #55464d; }
+.scale-piano-keys { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 7px; }
+.scale-piano-key {
+  min-width: 0; min-height: 114px; padding: 8px 4px; display: flex; flex-direction: column;
+  justify-content: space-between; align-items: center; gap: 4px;
+  background: linear-gradient(160deg,rgba(255,255,255,.96),rgba(250,246,243,.86));
+  color: #30272b; border: 1px solid #c5b2b4; border-bottom: 4px solid #774953;
+  border-radius: 11px; touch-action: manipulation; cursor: pointer;
+  box-shadow: 0 2px 5px #23171d12;
+}
+.scale-piano-key[data-register="1"], .scale-piano-key[data-register="2"] { border-bottom-color: #48625f; }
+.scale-piano-key.piano-tonic { background: linear-gradient(150deg,#fff3d8,#f7e7c6); }
+.scale-piano-key.key-sounding, .scale-piano-key:active {
+  background: #774953; color: #fff; transform: translateY(2px); box-shadow: 0 0 12px #77495355;
+}
+.piano-degree, .piano-cents { font-size: .7rem; font-variant-numeric: tabular-nums; }
+.piano-note { font-size: clamp(.78rem, 2vw, 1.03rem); font-weight: 700; overflow-wrap: anywhere; }
+.piano-shortcut { font-size: .65rem; border: 1px solid currentColor; border-radius: 4px; padding: 0 4px; opacity: .76; }
+#scaleKeyboardStatus { min-height: 1em; margin: 7px 0 0; font-size: .8rem; }
+@media (max-width: 540px) {
+  .scale-piano-keys { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .scale-piano-key { min-height: 75px; padding: 6px 4px; }
+  .scale-keyboard-dialog { padding: 14px; }
+  .scale-keyboard-toolbar { gap: 7px; margin: 9px 0; }
+}
+@media (hover: none), (pointer: coarse) { .piano-shortcut { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .scale-keyboard-badge, .scale-keyboard-dialog[open] { animation: none; }
+}

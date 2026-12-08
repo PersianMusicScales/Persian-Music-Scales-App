@@ -3,9 +3,11 @@
 "use strict";
 globalThis.PersianScalePiano = (() => {
   const BEAT = .5, DURATION = BEAT * .88, LEVEL = .23, MASTER = .6 * .35;
-  function notes(angles, tonicHz) {
+  function notes(angles, tonicHz, octaves = 1) {
     if (!Number.isFinite(tonicHz) || tonicHz <= 0) throw new Error("Invalid tonic");
-    return [...angles, 360].map((angle, degree) => {
+    if (octaves !== 1 && octaves !== 2) throw new Error("Unsupported keyboard range");
+    const steps = Array.from({ length: octaves }, (_, octave) => angles.map(angle => angle + 360 * octave)).flat();
+    return [...steps, 360 * octaves].map((angle, degree) => {
       const cents = Math.round(angle * 1200 / 360);
       return { degree, cents, hz: tonicHz * 2 ** (cents / 1200) };
     });

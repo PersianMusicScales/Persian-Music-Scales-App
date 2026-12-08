@@ -1113,22 +1113,27 @@ const pianoKeys = document.getElementById("scaleKeyboardKeys");
 const pianoTitle = document.getElementById("scaleKeyboardTitle");
 const pianoClose = document.getElementById("scaleKeyboardClose");
 const pianoStatus = document.getElementById("scaleKeyboardStatus");
-const pianoShortcuts = "asdfghjk";
+const pianoRange = document.getElementById("scaleKeyboardRange");
+const pianoHelp = document.getElementById("scaleKeyboardHelp");
+const pianoShortcuts = "asdfghjkqwertyu";
+const desktopPiano = window.matchMedia("(hover: hover) and (pointer: fine)");
+let pianoOctaves = 1;
 const pianoCopy = {
-  en: { open: "Play the scale yourself", title: "Scale keyboard", close: "Close", help: "Tap a pad or use A S D F G H J K. Microtonal pitches follow the selected scale.", error: "Audio could not start. Tap again to retry." },
-  fr: { open: "Jouer la gamme vous-même", title: "Clavier de la gamme", close: "Fermer", help: "Touchez une touche ou utilisez A S D F G H J K. Les hauteurs suivent la gamme microtonale.", error: "Impossible de démarrer le son. Réessayez." },
-  fa: { open: "گام را خودتان بنوازید", title: "صفحه‌کلید گام", close: "بستن", help: "کلیدها را لمس کنید یا از A S D F G H J K استفاده کنید. ریزپرده‌ها مطابق گام انتخابی هستند.", error: "پخش صدا آغاز نشد. دوباره تلاش کنید." }
+  en: { open: "Play the scale yourself", title: "Scale keyboard", close: "Close", range: "Keyboard range", one: "1 octave", two: "2 octaves", touch: "Tap the notes to play.", desktop: "Click a note or use", error: "Audio could not start. Tap again to retry." },
+  fr: { open: "Jouer la gamme vous-même", title: "Clavier de la gamme", close: "Fermer", range: "Étendue du clavier", one: "1 octave", two: "2 octaves", touch: "Touchez les notes pour jouer.", desktop: "Cliquez sur une note ou utilisez", error: "Impossible de démarrer le son. Réessayez." },
+  fa: { open: "گام را خودتان بنوازید", title: "صفحه‌کلید گام", close: "بستن", range: "گسترهٔ صفحه‌کلید", one: "۱ اکتاو", two: "۲ اکتاو", touch: "برای نواختن، نت‌ها را لمس کنید.", desktop: "روی نت کلیک کنید یا از این کلیدها استفاده کنید:", error: "پخش صدا آغاز نشد. دوباره تلاش کنید." }
 };
 const piano = PersianScalePiano.player(pitch => {
   const labels = outerScale.querySelectorAll(".dynamic-label");
   labels.forEach((label, index) => label.classList.toggle("teeter-animate", !!pitch && index === pitch.degree % labels.length));
 });
-function selectedPianoNotes() {
+function selectedPianoNotes(octaves = 1) {
   const tr = translations[currentLanguage];
   const root = findClosestLabel(0, tr.displayLabels, tr.koron, tr.sori).parseableText.split("/")[0].trim();
   const tonic = parseNote(root);
-  return PersianScalePiano.notes(scaleData[scaleSelector.value].angles, tonic).map(pitch => {
-    const label = findClosestLabel(pitch.degree === 7 ? 0 : scaleData[scaleSelector.value].angles[pitch.degree], tr.displayLabels, tr.koron, tr.sori);
+  const angles = scaleData[scaleSelector.value].angles;
+  return PersianScalePiano.notes(angles, tonic, octaves).map(pitch => {
+    const label = findClosestLabel(angles[pitch.degree % angles.length], tr.displayLabels, tr.koron, tr.sori);
     return { ...pitch, label: label.displayText.replace(/<\/?sup>/g, " ").split("/")[0].trim() };
   });
 }
@@ -1146,18 +1151,34 @@ function refreshScaleKeyboard() {
   pianoLaunch.title = copy.open;
   pianoTitle.textContent = copy.title + " · " + translations[currentLanguage].scales[scaleSelector.value];
   pianoClose.textContent = copy.close;
-  document.getElementById("scaleKeyboardHelp").textContent = copy.help;
+  const showShortcuts = desktopPiano.matches;
+  pianoHelp.textContent = showShortcuts ? copy.desktop + " A S D F G H J K" + (pianoOctaves === 2 ? " / Q W E R T Y U." : ".") : copy.touch;
+  pianoRange.setAttribute("aria-label", copy.range);
+  for (const button of pianoRange.querySelectorAll("button")) {
+    const count = Number(button.dataset.octaves);
+    button.textContent = count === 1 ? copy.one : copy.two;
+    button.setAttribute("aria-pressed", String(count === pianoOctaves));
+  }
   pianoDialog.dir = currentLanguage === "fa" ? "rtl" : "ltr";
-  currentPianoNotes = selectedPianoNotes();
+  pianoDialog.dataset.octaves = String(pianoOctaves);
+  pianoDialog.classList.toggle("piano-desktop-input", showShortcuts);
+  currentPianoNotes = selectedPianoNotes(pianoOctaves);
   pianoKeys.replaceChildren(...currentPianoNotes.map((pitch, index) => {
     const key = document.createElement("button");
     key.type = "button";
     key.className = "scale-piano-key";
+    if (pitch.cents % 1200 === 0) key.classList.add("piano-tonic");
+    key.dataset.register = String(Math.floor(pitch.cents / 1200));
     key.dataset.degree = String(index);
     key.dataset.cents = String(pitch.cents);
     key.dataset.hz = String(pitch.hz);
     key.setAttribute("aria-label", pitch.label + " · " + pitch.cents + " cents");
-    for (const [cls, value] of [["piano-degree", index === 7 ? "8" : String(index + 1)], ["piano-note", pitch.label], ["piano-cents", pitch.cents + "¢"], ["piano-shortcut", pianoShortcuts[index].toUpperCase()]]) {
+    const parts = [["piano-degree", String(index + 1)], ["piano-note", pitch.label], ["piano-cents", pitch.cents + "¢"]];
+    if (showShortcuts) {
+      parts.push(["piano-shortcut", pianoShortcuts[index].toUpperCase()]);
+      key.setAttribute("aria-keyshortcuts", pianoShortcuts[index].toUpperCase());
+    }
+    for (const [cls, value] of parts) {
       const span = document.createElement("span");
       span.className = cls;
       span.textContent = value;
@@ -1167,6 +1188,7 @@ function refreshScaleKeyboard() {
   }));
 }
 function tapScaleKey(key) {
+  if (!key) return;
   const pitch = currentPianoNotes[Number(key.dataset.degree)];
   if (!pitch) return;
   pianoStatus.textContent = "";
@@ -1180,6 +1202,16 @@ pianoLaunch.addEventListener("click", () => {
   if (!pianoDialog.open) pianoDialog.showModal();
   pianoKeys.querySelector("button")?.focus({ preventScroll: true });
 });
+pianoRange.addEventListener("click", event => {
+  const button = event.target.closest("button[data-octaves]");
+  if (!button) return;
+  const count = Number(button.dataset.octaves);
+  if ((count !== 1 && count !== 2) || count === pianoOctaves) return;
+  piano.stop();
+  pianoOctaves = count;
+  refreshScaleKeyboard();
+});
+desktopPiano.addEventListener?.("change", refreshScaleKeyboard);
 pianoClose.addEventListener("click", () => pianoDialog.close());
 pianoDialog.addEventListener("close", () => {
   piano.stop();
@@ -1197,9 +1229,9 @@ pianoKeys.addEventListener("click", event => {
   if (key && event.detail === 0) tapScaleKey(key);
 });
 pianoDialog.addEventListener("keydown", event => {
-  if (event.ctrlKey || event.altKey || event.metaKey || event.isComposing) return;
+  if (!desktopPiano.matches || event.ctrlKey || event.altKey || event.metaKey || event.isComposing) return;
   const index = pianoShortcuts.indexOf(event.key.toLowerCase());
-  if (index < 0 || event.key.length !== 1) return;
+  if (index < 0 || index >= currentPianoNotes.length || event.key.length !== 1) return;
   event.preventDefault();
   if (!event.repeat) tapScaleKey(pianoKeys.children[index]);
 });

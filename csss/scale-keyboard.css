@@ -1,0 +1,28 @@
+/* Floating launch and modal only: no circle, notation or action-deck geometry changes. */
+.scale-keyboard-launch {
+  position: fixed; bottom: calc(86px + env(safe-area-inset-bottom, 0px));
+  left: max(12px, env(safe-area-inset-left, 0px)); z-index: 110;
+  display: grid; place-items: center; width: 48px; height: 48px;
+  border: 1px solid #774953; border-radius: 50%; color: #774953;
+  background: #fffaf5; box-shadow: 0 3px 12px #23171d33; cursor: pointer;
+}
+.scale-keyboard-launch:focus-visible, .scale-keyboard-dialog button:focus-visible { outline: 3px solid #48625f; outline-offset: 3px; }
+.scale-keyboard-dialog {
+  box-sizing: border-box; width: min(680px, calc(100% - 24px)); max-height: calc(100dvh - 32px);
+  padding: clamp(14px, 3vw, 24px); margin: auto; overflow: auto;
+  background: #fffaf5; color: #30272b; border: 1px solid #774953; border-radius: 18px;
+  box-shadow: 0 16px 70px #17121c50; font: 1rem/1.45 system-ui, sans-serif;
+}
+.scale-keyboard-dialog::backdrop { background: #17121c85; }
+.scale-keyboard-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.scale-keyboard-header h2 { font-size: 1.15rem; margin: 0; }
+.scale-keyboard-header button { color: #774953; background: transparent; border: 1px solid #774953; border-radius: 8px; padding: 8px 12px; cursor: pointer; }
+#scaleKeyboardHelp { font-size: .85rem; margin: 12px 0; }
+.scale-piano-keys { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; }
+.scale-piano-key { min-width: 0; min-height: 120px; padding: 8px 4px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; gap: 4px; background: white; color: #30272b; border: 1px solid #b9a2a3; border-bottom: 4px solid #774953; border-radius: 8px; touch-action: manipulation; cursor: pointer; }
+.scale-piano-key:first-child, .scale-piano-key:last-child { background: #f7e7c6; }
+.scale-piano-key.key-sounding, .scale-piano-key:active { background: #774953; color: #fff; transform: translateY(2px); }
+.piano-degree, .piano-cents, .piano-shortcut { font-size: .72rem; }
+.piano-note { font-size: clamp(.72rem, 2vw, 1rem); font-weight: 700; overflow-wrap: anywhere; }
+#scaleKeyboardStatus { min-height: 1em; margin: 8px 0 0; font-size: .8rem; }
+@media (max-width: 540px) { .scale-piano-keys { grid-template-columns: repeat(4, minmax(0, 1fr)); } .scale-piano-key { min-height: 88px; } }

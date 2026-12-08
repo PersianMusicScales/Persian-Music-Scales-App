@@ -124,7 +124,7 @@ globalThis.PersianV4Panel = (() => {
     noteName = pitchName;
     phase = "waiting"; render();
     let worker;
-    try { worker = new Worker("src/v4-recognition.worker.js"); }
+    try { worker = new Worker("src/v4-recognition.r1.worker.js"); }
     catch { phase = "unavailable"; render(); return; }
     job = worker;
     const finish = (status, value = null) => {

@@ -1,7 +1,7 @@
 /* Persian Music Scales PWA service worker — iOS playback + on-demand example audio v5.5 */
 "use strict";
 
-const CACHE_VERSION = "v42-current-visuals";
+const CACHE_VERSION = "v43-v4-release-r1";
 const CACHE_NAME = `persian-music-scales-${CACHE_VERSION}`;
 
 /* These files are required for the main application and analyzer shell. */
@@ -26,6 +26,9 @@ const CORE_FILES = [
   "./src/v4-evidence.js",
   "./src/v4-recognition.worker.js",
   "./data/v4-forest.json",
+  "./src/v4-recognition.r1.worker.js",
+  "./src/v4-evidence.r1.js",
+  "./data/v4-forest.r1.json",
   "./htmls/offline.html",
 ];
 

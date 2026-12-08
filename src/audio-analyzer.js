@@ -2157,10 +2157,18 @@
       // session too. Cancel an ongoing microphone take only at this point.
       if (!(elements.audio instanceof HTMLAudioElement)) throw new Error("Audio player unavailable");
       const newUrl = URL.createObjectURL(file);
+      // Object URLs must be same-origin blob URLs, without markup characters.
+      // Encode the URL for its URI context; ordinary browser-generated UUID
+      // blob URLs remain byte-for-byte identical, including the origin.
+      if (!newUrl.startsWith("blob:") || new URL(newUrl).origin !== location.origin ||
+          /["'&<>]/.test(newUrl) || encodeURI(newUrl) !== newUrl) {
+        URL.revokeObjectURL(newUrl);
+        throw new Error("Invalid local audio URL");
+      }
       // A local file URL belongs only in a dedicated media source, never a
       // generic DOM element's src property (which could refer to a script).
       const audioSource = document.createElement("source");
-      audioSource.src = newUrl;
+      audioSource.src = encodeURI(newUrl);
       if (state.recorder.recording || state.recorder.starting || state.recorder.stream) {
         cancelMicrophoneRecording({ announce: false });
       }

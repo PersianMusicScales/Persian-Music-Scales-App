@@ -37,3 +37,12 @@ test("local comparison attaches selected recording exclusively to an audio sourc
   await field.setInputFiles([]);
   await expect(source).toHaveCount(0);
 });
+
+
+test("comparison rejects an invalid object URL without attaching it to media", async ({page}) => {
+  await page.goto("/experimental/v4_comparison/compare.html");
+  await page.evaluate(() => { URL.createObjectURL = () => "javascript:void(0)"; });
+  await page.locator("#file").setInputFiles({name:"sample.wav",mimeType:"audio/wav",buffer:Buffer.from("local media fixture")});
+  await expect(page.locator("audio#audio > source")).toHaveCount(0);
+  await expect(page.locator("#go")).toBeDisabled();
+});

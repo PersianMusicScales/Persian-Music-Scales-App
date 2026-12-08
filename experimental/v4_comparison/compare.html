@@ -70,9 +70,16 @@ field.onchange = () => {
   player.removeAttribute("src");
   player.replaceChildren();
   if (sourceUrl) {
-    const audioSource = document.createElement("source");
-    audioSource.src = sourceUrl;
-    player.append(audioSource);
+    // Use only canonical same-origin object URLs in this media context.
+    if (!sourceUrl.startsWith("blob:") || new URL(sourceUrl).origin !== location.origin ||
+        /["'&<>]/.test(sourceUrl) || encodeURI(sourceUrl) !== sourceUrl) {
+      URL.revokeObjectURL(sourceUrl);
+      sourceUrl = null;
+    } else {
+      const audioSource = document.createElement("source");
+      audioSource.src = encodeURI(sourceUrl);
+      player.append(audioSource);
+    }
   }
   player.load();
   player.hidden = !sourceUrl;

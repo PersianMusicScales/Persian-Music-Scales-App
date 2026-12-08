@@ -433,14 +433,20 @@
     ", présentation du dispositif de visualisation circulaire et des représentations numériques utilisées par l’application.",
     "، شرحِ ایدهٔ نمایش دایره‌ای و بازنمایی‌های عددیِ گام‌ها در برنامه."
   ],
-  "Open-source repository": [
-    "Dépôt du code source",
-    "مخزن کدِ متن‌باز"
+  "Public GitHub repository": [
+    "Dépôt GitHub public",
+    "مخزن عمومی گیت‌هاب"
   ],
   ", documenting the current analyzer, scale data and software behavior.": [
     ", pour le code de l’analyseur, les données des gammes et le fonctionnement du logiciel.",
     "، شامل کدِ تحلیل‌گر، داده‌های گام‌ها و مستندات عملکرد نرم‌افزار."
   ],
+  "Interval model provenance": ["Provenance du modèle d’intervalles", "منشأ مدل فاصله‌ها"],
+  "The original interval model is attributed by the project author to Tahrib Azari. The exact publication, edition and page or table have not yet been verified. The app uses a 1,200-cent octave mapped to 360°: cents = angle × 1200 / 360. Its 100, 150, 200 and 250 cent steps correspond to 30°, 45°, 60° and 75°. These are fixed educational representations, not measurements of all performance traditions.": [
+    "L’auteur du projet attribue le modèle d’intervalles original à Tahrib Azari. La publication, l’édition et la page ou le tableau exacts restent à vérifier. L’application associe une octave de 1 200 cents à 360° : cents = angle × 1200 / 360. Les pas de 100, 150, 200 et 250 cents correspondent à 30°, 45°, 60° et 75°. Il s’agit de représentations pédagogiques fixes, et non de mesures de toutes les traditions d’interprétation.",
+    "نویسندهٔ پروژه مدل اولیهٔ فاصله‌ها را به Tahrib Azari نسبت می‌دهد. مشخصات دقیق اثر، ویرایش و شمارهٔ صفحه یا جدول هنوز تأیید نشده است. در برنامه، اکتاو ۱۲۰۰ سنتی به ۳۶۰ درجه نگاشت می‌شود: سنت = زاویه × ۱۲۰۰ / ۳۶۰. فاصله‌های ۱۰۰، ۱۵۰، ۲۰۰ و ۲۵۰ سنت به‌ترتیب معادل ۳۰، ۴۵، ۶۰ و ۷۵ درجه‌اند. این‌ها بازنمایی‌های آموزشی ثابت هستند، نه اندازه‌گیری همهٔ سنت‌های اجرایی."
+  ],
+  "Published interval dataset": ["Jeu de données des intervalles publié", "مجموعه‌دادهٔ منتشرشدهٔ فاصله‌ها"],
   "Background musicology": [
     "Études musicologiques",
     "پژوهش‌های موسیقی‌شناختی"

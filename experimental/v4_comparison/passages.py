@@ -1,6 +1,10 @@
 """Compare V4's opening-minute estimate with estimates from disjoint passages."""
 
 import subprocess
+import math
+from pathlib import Path
+import shutil
+from ffmpeg_input import staged_audio, workspace_path
 
 import numpy as np
 
@@ -20,22 +24,23 @@ HOMAYOUN_FAMILY = {"homayoun", "esfahan"}
 
 def audio_envelope(path):
     """Read PCM in fixed blocks and retain one RMS value per 100 ms."""
-    command = ["ffmpeg", "-nostdin", "-v", "error", "-protocol_whitelist", "file,pipe", "-i", str(path), "-map", "0:a:0",
-               "-ac", "1", "-ar", str(ENVELOPE_RATE), "-f", "s16le", "pipe:1"]
-    frame = ENVELOPE_RATE // FRAMES_PER_SECOND
-    blocks = []
-    sample_count = 0
-    with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as process:
-        while raw := process.stdout.read(2 * frame * 256):
-            samples = np.frombuffer(raw, dtype="<i2").astype(float) / 32768
-            sample_count += samples.size
-            whole = samples.size // frame * frame
-            if whole:
-                blocks.append(np.sqrt(np.mean(samples[:whole].reshape(-1, frame) ** 2, axis=1)))
-            if whole < samples.size:
-                blocks.append(np.array([np.sqrt(np.mean(samples[whole:] ** 2))]))
-        if process.wait() or not sample_count:
-            raise ValueError("FFmpeg could not decode an audio stream in this file.")
+    with staged_audio(path) as (directory, filename):
+        command = ["ffmpeg", "-nostdin", "-v", "error", "-protocol_whitelist", "file,pipe", "-i", filename, "-map", "0:a:0",
+                   "-ac", "1", "-ar", str(ENVELOPE_RATE), "-f", "s16le", "pipe:1"]
+        frame = ENVELOPE_RATE // FRAMES_PER_SECOND
+        blocks = []
+        sample_count = 0
+        with subprocess.Popen(command, cwd=directory, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as process:
+            while raw := process.stdout.read(2 * frame * 256):
+                samples = np.frombuffer(raw, dtype="<i2").astype(float) / 32768
+                sample_count += samples.size
+                whole = samples.size // frame * frame
+                if whole:
+                    blocks.append(np.sqrt(np.mean(samples[:whole].reshape(-1, frame) ** 2, axis=1)))
+                if whole < samples.size:
+                    blocks.append(np.array([np.sqrt(np.mean(samples[whole:] ** 2))]))
+            if process.wait() or not sample_count:
+                raise ValueError("FFmpeg could not decode an audio stream in this file.")
     return np.concatenate(blocks), sample_count / ENVELOPE_RATE
 
 
@@ -104,11 +109,19 @@ def passage_times(levels, duration):
 def extract_passage(source, destination, start, end):
     # Preserve rate and channel layout. The frozen extractor decodes this WAV with
     # its own mono/resampling settings, just as it does for the original upload.
-    command = ["ffmpeg", "-nostdin", "-v", "error", "-protocol_whitelist", "file,pipe", "-ss", f"{start:.6f}", "-i", str(source),
-               "-t", f"{end - start:.6f}", "-map", "0:a:0", "-c:a", "pcm_f32le", "-y", str(destination)]
-    completed = subprocess.run(command, capture_output=True, timeout=180)
-    if completed.returncode:
-        raise ValueError("FFmpeg could not extract this passage.")
+    start, end = float(start), float(end)
+    if not (math.isfinite(start) and math.isfinite(end) and 0 <= start < end):
+        raise ValueError("Invalid passage boundaries")
+    destination = Path(workspace_path(destination))
+    if destination.suffix.lower() != ".wav":
+        raise ValueError("Passage output must be WAV")
+    with staged_audio(source) as (directory, filename):
+        command = ["ffmpeg", "-nostdin", "-v", "error", "-protocol_whitelist", "file,pipe", "-ss", f"{start:.6f}", "-i", filename,
+                   "-t", f"{end - start:.6f}", "-map", "0:a:0", "-c:a", "pcm_f32le", "-y", "output.wav"]
+        completed = subprocess.run(command, cwd=directory, capture_output=True, timeout=180)
+        if completed.returncode:
+            raise ValueError("FFmpeg could not extract this passage.")
+        shutil.copyfile(Path(directory) / "output.wav", destination)
 
 
 def ranked(labels, values):

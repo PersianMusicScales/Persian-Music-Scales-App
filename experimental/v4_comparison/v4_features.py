@@ -1,6 +1,7 @@
 """Numerical front end recovered from the original Windows NumPy YIN and V4 contour sources."""
 
 import subprocess
+from ffmpeg_input import staged_audio
 
 import numpy as np
 
@@ -58,10 +59,17 @@ def _pitch_track_numpy(y, sr: int, hop: int = 256, frame: int = 2048):
 
 def pitch_track(path, pcm_format):
     # V4's original 147 features use 16-bit PCM. Its extra 78 use float PCM.
-    command = ["ffmpeg", "-nostdin", "-v", "error", "-protocol_whitelist", "file,pipe",
-               "-i", str(path), "-t", "60", "-vn", "-ac", "1", "-ar", "16000",
-               "-f", pcm_format, "pipe:1"]
-    result = subprocess.run(command, capture_output=True, timeout=180)
+    if pcm_format == "s16le":
+        output_format = "s16le"
+    elif pcm_format == "f32le":
+        output_format = "f32le"
+    else:
+        raise ValueError("Unsupported PCM format")
+    with staged_audio(path) as (directory, filename):
+        command = ["ffmpeg", "-nostdin", "-v", "error", "-protocol_whitelist", "file,pipe",
+                   "-i", filename, "-t", "60", "-vn", "-ac", "1", "-ar", "16000",
+                   "-f", output_format, "pipe:1"]
+        result = subprocess.run(command, cwd=directory, capture_output=True, timeout=180)
     if result.returncode:
         raise ValueError("FFmpeg could not decode this audio.")
     if pcm_format == "s16le":

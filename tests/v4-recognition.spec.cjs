@@ -54,7 +54,7 @@ test("the center announces the best scale when passage votes disagree", async ({
   const context = await browser.newContext({ serviceWorkers: "block" });
   try {
     const page = await context.newPage();
-    await page.route("**/src/v4-recognition.worker.js", route => route.fulfill({
+    await page.route("**/src/v4-recognition.r1.worker.js", route => route.fulfill({
       contentType: "text/javascript",
       body: `self.onmessage = () => self.postMessage({type: "complete", result: {
         candidate: {status: "mixed", ranking: [], usable: 2}, minor: null,

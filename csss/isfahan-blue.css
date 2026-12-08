@@ -1,233 +1,153 @@
-/* Isfahan Blue — original vector tilework outside the musical circles.
-   Musical fills, angular data and state indicators are excluded. */
+/* Isfahan Blue, fourth iteration. Single continuous original vector
+ * ornamentation, independent of all musical colors and application logic.
+ * The validated layout stylesheet is intentionally untouched. */
 :root {
-  --isfahan-paper: #faf4e5;
-  --isfahan-ivory: #fffaf0;
-  --isfahan-blue: #165681;
-  --isfahan-ink: #153b5d;
-  --isfahan-gold: #b48948;
-  --isfahan-edge: rgba(149,117,65,.48);
-  --isfahan-panel: rgba(255,250,240,.94);
-  --isfahan-shadow: 0 3px 12px rgba(21,59,93,.12);
-  --isfahan-tile: url("../assets/theme/isfahan-tile.svg");
-  --isfahan-arch: url("../assets/theme/isfahan-arch.svg");
-  --isfahan-left: url("../assets/theme/isfahan-spray-left.svg");
-  --isfahan-right: url("../assets/theme/isfahan-spray-right.svg");
-  --isfahan-trim: url("../assets/theme/isfahan-edge.svg");
+  --isfahan-paper:#f9f5ea;
+  --isfahan-ivory:#fffaf0;
+  --isfahan-blue:#0d4c8c;
+  --isfahan-ink:#173b63;
+  --isfahan-gold:#b77b29;
+  --isfahan-edge:rgba(149,117,65,.48);
+  --isfahan-panel:rgba(255,250,240,.95);
+  --isfahan-shadow:0 3px 9px rgba(58,43,24,.13);
+  --isfahan-tile:url("../assets/theme/isfahan-paper-v4.svg");
+  --isfahan-crown:url("../assets/theme/isfahan-crown-v4.svg");
+  --isfahan-left:url("../assets/theme/isfahan-vine-left-v4.svg");
+  --isfahan-right:url("../assets/theme/isfahan-vine-right-v4.svg");
+  --isfahan-footer:url("../assets/theme/isfahan-footer-v4.svg");
 }
-html { background-color: var(--isfahan-paper); }
+html { background-color:var(--isfahan-paper); }
 body {
-  background-color: var(--isfahan-paper);
-  background-image: linear-gradient(90deg,rgba(244,227,195,.25),rgba(255,252,244,.65) 23%,rgba(255,252,244,.65) 77%,rgba(244,227,195,.25)),var(--isfahan-tile);
-  background-position: center top,center top;
-  background-size: 100% 100%,96px 96px;
-  background-repeat: no-repeat,repeat;
+  background-color:var(--isfahan-paper);
+  background-image:linear-gradient(90deg,rgba(244,227,195,.24),rgba(255,252,244,.5) 25%,rgba(255,252,244,.5) 75%,rgba(244,227,195,.24)),var(--isfahan-tile);
+  background-position:center top;
+  background-size:100% 100%,120px 120px;
+  background-repeat:no-repeat,repeat;
 }
-body.isfahan-scales::before,body.isfahan-guide::before,body.isfahan-about::before { background: transparent; }
-body.isfahan-tuner::after { background: transparent; }
+body.isfahan-scales::before,body.isfahan-guide::before,body.isfahan-about::before {background:transparent;}
+body.isfahan-tuner::after {background:transparent;}
+/* The crown is a single full-height background, with corner spandrels
+ * wrapping the title. No image tiling, compressed ribbon or fragmented
+ * strokes. Desktop extends a matching band to the sides. */
 body.isfahan-scales > header,body.isfahan-guide > header,body.isfahan-about > header.about-header {
-  background-color: var(--isfahan-ivory);
-  background-image: var(--isfahan-arch),var(--isfahan-tile);
-  background-repeat: no-repeat,repeat;
-  background-position: center top,center;
-  background-size: min(330px,90%) 9px,96px 96px;
-  color: var(--isfahan-ink);
-  box-shadow: inset 0 -1px var(--isfahan-gold),0 2px 9px rgba(21,59,93,.10);
+  padding-top:47px; padding-bottom:10px;
+  background-color:var(--isfahan-ivory);
+  background-image:var(--isfahan-crown),linear-gradient(to bottom,#b77b29 0 1px,#fff1cc 1px 2px,#0d4c8c 2px 13px,#e4ac4e 13px 15px),var(--isfahan-tile);
+  background-repeat:no-repeat,no-repeat,repeat;
+  background-position:center top,center top 28px,center;
+  background-size:min(660px,100%) 100%,100% 15px,120px 120px;
+  color:var(--isfahan-ink);
+  box-shadow:inset 0 -1px rgba(183,123,41,.6),0 3px 12px rgba(21,59,93,.10);
 }
-body.isfahan-scales > header h1,body.isfahan-guide > header h1,body.isfahan-about > header h1 { color: var(--isfahan-ink); text-shadow:none; }
-body.isfahan-scales > header .language-selector,body.isfahan-guide > header .language-selector,body.isfahan-about > header .language-selector,
-body.isfahan-tuner > .language-selector { background-color: var(--isfahan-ivory); color: var(--isfahan-ink); border-color: var(--isfahan-edge); }
+body.isfahan-scales > header h1,body.isfahan-guide > header h1,body.isfahan-about > header h1 {
+  font-family:Georgia,"Times New Roman",serif;letter-spacing:-.025em;
+  color:var(--isfahan-ink);text-shadow:none;flex:1 1 auto;min-width:0;text-align:center;
+}
+body.isfahan-scales > header:has(.desktop-install-notice:not([hidden])) h1 {text-align:start;}
+body.isfahan-scales > header .language-selector,body.isfahan-guide > header .language-selector,body.isfahan-about > header .language-selector,body.isfahan-tuner > .language-selector {
+  background-color:var(--isfahan-ivory);color:var(--isfahan-ink);border-color:var(--isfahan-edge);border-radius:999px;
+}
+/* Decoration is anchored to the workspace rather than the viewport edges.
+ * Four vines use the original reference's fuller blue flowers and gold stems.
+ * The circles and all their descendants are deliberately excluded. */
 body.isfahan-scales main {
-  background-image: var(--isfahan-left),var(--isfahan-right);
-  background-position: left 5px top 5px,right 5px top 5px;
-  background-repeat: no-repeat;
-  background-size: clamp(42px,8vw,108px) auto;
+  background-image:var(--isfahan-left),var(--isfahan-right),var(--isfahan-left),var(--isfahan-right);
+  background-position:left max(7px,calc((100% - var(--outer-scale-size))/2 - 112px)) top 0,
+    right max(7px,calc((100% - var(--outer-scale-size))/2 - 112px)) top 0,
+    left max(7px,calc((100% - var(--outer-scale-size))/2 - 112px)) top calc(var(--outer-scale-size) - 103px),
+    right max(7px,calc((100% - var(--outer-scale-size))/2 - 112px)) top calc(var(--outer-scale-size) - 103px);
+  background-repeat:no-repeat;
+  background-size:clamp(62px,9vw,112px) auto;
 }
-/* Non-semantic controls only; no dimensions, font metrics or layout changes. */
-body.isfahan-scales .scale-controls { background-color: rgba(255,250,240,.24); }
+/* The final ornament occupies only reserved bottom padding, after all
+ * content. It does not overlay the legend, keyboard or playback controls. */
+body.isfahan-scales main::after {
+  content:"";position:absolute;left:0;right:0;bottom:calc(44px + env(safe-area-inset-bottom,0px));
+  height:31px;pointer-events:none;
+  background:var(--isfahan-footer) center bottom/min(660px,100%) 100% no-repeat;
+}
+/* Surface styling only; retain state colors, control dimensions and fonts. */
+body.isfahan-scales .scale-controls {background-color:rgba(255,250,240,.18);}
 body.isfahan-scales .scale-controls > #scaleSelector,
 body.isfahan-scales .scale-controls > .avazha-container .avazha-button:not([data-avaz-key]),
 body.isfahan-scales .scale-reference-row .modal-role-float-button,
 body.isfahan-scales .play-button-container > .key-signature-widget .key-signature-button {
-  background: var(--isfahan-panel); border-color: var(--isfahan-edge); box-shadow: var(--isfahan-shadow);
+  background:linear-gradient(160deg,#fffdfa,#f7f0e2);border-color:var(--isfahan-edge);box-shadow:var(--isfahan-shadow);
 }
-body.isfahan-scales .play-button-container > #playScale { box-shadow: 0 3px 9px rgba(74,38,53,.24),inset 0 0 0 1px rgba(255,250,240,.22); }
-body.isfahan-scales .analysis-combo:not(.recording) > .analysis-combo-toggle:not([aria-expanded="true"]) {
-  border-color: var(--isfahan-edge); box-shadow: var(--isfahan-shadow);
-}
-body.isfahan-scales .key-signature-popover,body.isfahan-scales .modal-role-popover,
-body.isfahan-scales #avazhaColumns.avazha-viewport-popover,body.isfahan-scales .popup-modal {
-  background-color: var(--isfahan-panel); border-color: var(--isfahan-edge);
-}
-body.isfahan-scales .scale-keyboard-dock {
-  background-color: rgba(255,250,240,.83); border-color: var(--isfahan-edge);
-  box-shadow: var(--isfahan-shadow); 
-}
-body.isfahan-scales .scale-keyboard-badge { border-color: var(--isfahan-edge); }
-body.isfahan-scales .legend .glow-sun { color: #382d20; text-shadow: none; }
-body.isfahan-scales main > footer { color: #5b5144; }
-body.isfahan-scales .project-introduction {
-  background: var(--isfahan-panel); border-color: var(--isfahan-edge); box-shadow: var(--isfahan-shadow);
-}
-body.isfahan-scales .project-introduction h2 { color: var(--isfahan-ink); }
-body.isfahan-scales .project-introduction a { color: var(--isfahan-blue); }
-body.isfahan-scales .audio-analyzer-drawer {
-  background: radial-gradient(ellipse at top,rgba(247,231,198,.56),transparent 40%),var(--isfahan-ivory);
-  border-color: var(--isfahan-edge);
-}
-body.isfahan-scales .analyzer-drawer-header {
-  box-shadow: inset 0 3px var(--isfahan-gold);
-}
-body.isfahan-scales .analyzer-card { background-color: var(--isfahan-panel); border-color: rgba(149,117,65,.32); box-shadow: var(--isfahan-shadow); }
-body.isfahan-scales .analyzer-card-heading h3 { color: var(--isfahan-ink); }
-/* Shared bottom navigation: retain the original four-tab geometry and icons. */
-body > .bottom-nav {
-  background-color: rgba(255,250,240,.96);
-  background-image: var(--isfahan-trim); background-position:center top;
-  background-size: 96px 5px; background-repeat: repeat-x;
-  box-shadow: 0 -2px 10px rgba(21,59,93,.13);
-}
-body > .bottom-nav > a { color: var(--isfahan-ink); }
-body > .bottom-nav > a.active,body > .bottom-nav > a[aria-current="page"] {
-  background-color: rgba(180,137,72,.13);
-  border-radius: 12px;
-}
-body.isfahan-tuner {
-  background-image: var(--isfahan-arch),var(--isfahan-left),var(--isfahan-right),var(--isfahan-tile);
-  background-position: center top,left 7px top 65px,right 7px top 65px,center top;
-  background-repeat: no-repeat,no-repeat,no-repeat,repeat;
-  background-size: min(380px,100%) 19px,clamp(50px,11vw,120px) auto,clamp(50px,11vw,120px) auto,96px 96px;
-}
-body.isfahan-guide main.container { background-color: var(--isfahan-panel) !important; box-shadow: var(--isfahan-shadow); }
-body.isfahan-guide .guide-page-title,body.isfahan-guide .guide-topic-title,
-body.isfahan-about .hero-card h1,body.isfahan-about .section-heading h2,
-body.isfahan-about .info-card h2,body.isfahan-about .support-card h2 { color: var(--isfahan-ink); }
-body.isfahan-guide .guide-topic,body.isfahan-about .hero-card,body.isfahan-about .projects-section,
-body.isfahan-about .info-card,body.isfahan-about .documentation-card,body.isfahan-about .support-card {
-  background-color: var(--isfahan-panel); border-color: var(--isfahan-edge); box-shadow: var(--isfahan-shadow);
-}
-body.isfahan-about .hero-card::after {
-  border-color: transparent; background: var(--isfahan-right) right bottom / contain no-repeat; opacity: .20;
-}
-body.isfahan-guide .guide-topic[open] { border-color: var(--isfahan-gold); }
-body.isfahan-guide footer { background-color: var(--isfahan-ink); color: var(--isfahan-ivory); }
-body.isfahan-offline .message-container { background-color: var(--isfahan-panel); color: var(--isfahan-ink); box-shadow: var(--isfahan-shadow); }
-body.isfahan-offline .retry-button { color: var(--isfahan-ink); background: var(--isfahan-ivory); box-shadow: inset 0 0 0 1px var(--isfahan-edge); }
-body.isfahan-offline .retry-button:hover { background: var(--isfahan-ink); color: var(--isfahan-ivory); }
-body.isfahan-offline footer { color: #5b5144; }
-/* Reference pages share the same paper, border and link treatment. */
-body > .wrap {
-  background-color: rgba(255,250,240,.88);
-  background-image: var(--isfahan-left),var(--isfahan-right);
-  background-repeat: no-repeat; background-size: 62px auto;
-  background-position: left top,right top;
-  box-shadow: var(--isfahan-shadow);
-}
-body > .wrap h1,body > .wrap h2 { color: var(--isfahan-ink); }
-body > .wrap a { color: var(--isfahan-blue); }
-body > .wrap th { background-color: #f3e7d0; }
-body > .wrap footer { border-top-color: var(--isfahan-edge); }
-@media (max-width: 480px) {
-  body.isfahan-scales main { background-size: 42px auto; background-position: left top,right top; }
-  body > .wrap { background-size: 42px auto; }
-}
-@media (forced-colors: active) {
-  body,body.isfahan-scales main,body.isfahan-tuner,body > .wrap,body > .bottom-nav,
-  body.isfahan-scales > header,body.isfahan-guide > header,body.isfahan-about > header.about-header { background-image: none; }
-}
-
-
-/* Reference-inspired filled arch, continuous tile trim and floral framing.
-   The arch occupies its own header space and never overlaps the title. */
-:root {
-  --isfahan-arch-v2: url("../assets/theme/isfahan-header-arch-v2.svg");
-  --isfahan-rail: url("../assets/theme/isfahan-tile-rail.svg");
-  --isfahan-floral-left: url("../assets/theme/isfahan-floral-left-v2.svg");
-  --isfahan-floral-right: url("../assets/theme/isfahan-floral-right-v2.svg");
-}
-body.isfahan-scales > header,
-body.isfahan-guide > header,
-body.isfahan-about > header.about-header {
-  padding-top: 47px;
-  padding-bottom: 10px;
-  background-image: var(--isfahan-arch-v2),linear-gradient(var(--isfahan-gold),var(--isfahan-gold)),var(--isfahan-tile);
-  background-repeat: no-repeat,no-repeat,repeat;
-  background-position: center top,center bottom,center;
-  background-size: min(640px,100%) 43px,100% 1px,96px 96px;
-  background-color: var(--isfahan-ivory);
-  box-shadow: 0 3px 12px rgba(21,59,93,.13);
-}
-body.isfahan-scales > header h1,
-body.isfahan-guide > header h1,
-body.isfahan-about > header h1 {
-  font-family: Georgia,"Times New Roman",serif;
-  letter-spacing: -.025em;
-}
-body.isfahan-scales > header .language-selector,
-body.isfahan-guide > header .language-selector,
-body.isfahan-about > header .language-selector {
-  border-radius: 999px;
-}
-body.isfahan-scales main {
-  /* Four floral corner sprays frame the workspace, never the sectors. */
-  background-image: var(--isfahan-floral-left),var(--isfahan-floral-right),var(--isfahan-floral-left),var(--isfahan-floral-right);
-  background-position: left max(8px,calc((100% - var(--outer-scale-size))/2 - 120px)) top 0,
-    right max(8px,calc((100% - var(--outer-scale-size))/2 - 120px)) top 0,
-    left max(8px,calc((100% - var(--outer-scale-size))/2 - 120px)) bottom 82px,
-    right max(8px,calc((100% - var(--outer-scale-size))/2 - 120px)) bottom 82px;
-  background-repeat: no-repeat;
-  background-size: clamp(42px,8vw,95px) auto;
+body.isfahan-scales .play-button-container > #playScale {
+  box-shadow:0 3px 9px rgba(74,38,53,.24),inset 0 0 0 1px rgba(255,250,240,.22);
 }
 body.isfahan-scales .analysis-combo:not(.expanded):not(.recording) > .analysis-combo-toggle:not([aria-expanded="true"]) {
-  border-color: var(--isfahan-edge);
-  box-shadow: var(--isfahan-shadow);
+  border-color:var(--isfahan-edge);box-shadow:var(--isfahan-shadow);
 }
-body.isfahan-scales .analyzer-drawer-header {
-  background-image: var(--isfahan-rail);
-  background-repeat: repeat-x;
-  background-position: left top;
-  background-size: auto 5px;
+body.isfahan-scales .key-signature-popover,body.isfahan-scales .modal-role-popover,body.isfahan-scales #avazhaColumns.avazha-viewport-popover,body.isfahan-scales .popup-modal {
+  background-color:var(--isfahan-panel);border-color:var(--isfahan-edge);
 }
+body.isfahan-scales .scale-keyboard-dock {
+  background-color:rgba(255,250,240,.88);border-color:var(--isfahan-edge);box-shadow:var(--isfahan-shadow);
+  background-image:linear-gradient(125deg,rgba(255,255,255,.32),transparent 65%);
+}
+body.isfahan-scales .scale-keyboard-badge {border-color:var(--isfahan-gold);}
+body.isfahan-scales .legend .glow-sun {color:#382d20;text-shadow:none;}
+body.isfahan-scales .project-introduction {background:var(--isfahan-panel);border-color:var(--isfahan-edge);box-shadow:var(--isfahan-shadow);}
+body.isfahan-scales .project-introduction h2 {color:var(--isfahan-ink);}
+body.isfahan-scales .project-introduction a {color:var(--isfahan-blue);}
+body.isfahan-scales .audio-analyzer-drawer {background:radial-gradient(ellipse at top,rgba(247,231,198,.56),transparent 40%),var(--isfahan-ivory);border-color:var(--isfahan-edge);}
+body.isfahan-scales .analyzer-drawer-header {box-shadow:inset 0 2px var(--isfahan-gold),inset 0 5px var(--isfahan-blue);}
+body.isfahan-scales .analyzer-card {background-color:var(--isfahan-panel);border-color:rgba(149,117,65,.32);box-shadow:var(--isfahan-shadow);}
+body.isfahan-scales .analyzer-card-heading h3 {color:var(--isfahan-ink);}
+/* Navigation keeps its original hit targets, position and height. */
 body > .bottom-nav {
-  background-image: var(--isfahan-rail);
-  background-position: left top;
-  background-size: auto 6px;
-  background-repeat: repeat-x;
+  background-color:rgba(255,250,240,.97);
+  background-image:linear-gradient(to bottom,#b77b29 0 1px,#0d4c8c 1px 4px,#e4ac4e 4px 5px,transparent 5px);
+  background-position:left top;background-size:100% 5px;background-repeat:no-repeat;
+  box-shadow:0 -2px 10px rgba(21,59,93,.13);
 }
+body > .bottom-nav > a {color:var(--isfahan-ink);}
+body > .bottom-nav > a.active,body > .bottom-nav > a[aria-current="page"] {background-color:rgba(180,137,72,.13);border-radius:12px;}
 body.isfahan-tuner {
-  background-image: var(--isfahan-arch-v2),var(--isfahan-floral-left),var(--isfahan-floral-right),var(--isfahan-tile);
-  background-position: center top,left 7px top 65px,right 7px top 65px,center top;
-  background-repeat: no-repeat,no-repeat,no-repeat,repeat;
-  background-size: min(460px,100%) 40px,clamp(50px,11vw,120px) auto,clamp(50px,11vw,120px) auto,96px 96px;
+  background-image:var(--isfahan-crown),var(--isfahan-left),var(--isfahan-right),var(--isfahan-tile);
+  background-position:center top,left 7px top 65px,right 7px top 65px,center top;
+  background-repeat:no-repeat,no-repeat,no-repeat,repeat;
+  background-size:min(460px,100%) 54px,clamp(62px,11vw,120px) auto,clamp(62px,11vw,120px) auto,120px 120px;
 }
-body > .wrap {
-  background-image: var(--isfahan-floral-left),var(--isfahan-floral-right);
+body.isfahan-guide main.container {background-color:var(--isfahan-panel)!important;box-shadow:var(--isfahan-shadow);}
+body.isfahan-guide .guide-page-title,body.isfahan-guide .guide-topic-title,
+body.isfahan-about .hero-card h1,body.isfahan-about .section-heading h2,body.isfahan-about .info-card h2,body.isfahan-about .support-card h2 {color:var(--isfahan-ink);}
+body.isfahan-guide .guide-topic,body.isfahan-about .hero-card,body.isfahan-about .projects-section,body.isfahan-about .info-card,body.isfahan-about .documentation-card,body.isfahan-about .support-card {
+  background-color:var(--isfahan-panel);border-color:var(--isfahan-edge);box-shadow:var(--isfahan-shadow);
 }
-@media (max-width: 700px) {
+body.isfahan-about .hero-card::after {border-color:transparent;background:var(--isfahan-right) right bottom/contain no-repeat;opacity:.34;}
+body.isfahan-guide .guide-topic[open] {border-color:var(--isfahan-gold);}
+body.isfahan-guide footer {background-color:var(--isfahan-ink);color:var(--isfahan-ivory);}
+body.isfahan-offline .message-container {background-color:var(--isfahan-panel);color:var(--isfahan-ink);box-shadow:var(--isfahan-shadow);}
+body.isfahan-offline .retry-button {color:var(--isfahan-ink);background:var(--isfahan-ivory);box-shadow:inset 0 0 0 1px var(--isfahan-edge);}
+body.isfahan-offline .retry-button:hover {background:var(--isfahan-ink);color:var(--isfahan-ivory);}
+body.isfahan-offline footer {color:#5b5144;}
+body > .wrap {background-color:rgba(255,250,240,.92);background-image:var(--isfahan-left),var(--isfahan-right);background-repeat:no-repeat;background-size:62px auto;background-position:left top,right top;box-shadow:var(--isfahan-shadow);}
+body > .wrap h1,body > .wrap h2 {color:var(--isfahan-ink);}
+body > .wrap a {color:var(--isfahan-blue);}
+body > .wrap th {background-color:#f3e7d0;}
+body > .wrap footer {border-top-color:var(--isfahan-edge);}
+@media(max-width:700px) {
   body.isfahan-scales > header,body.isfahan-guide > header,body.isfahan-about > header.about-header {
-    padding-top: 39px; padding-bottom: 8px;
-    background-size: 100% 36px,100% 1px,96px 96px;
+    padding-top:39px;padding-bottom:8px;
+    background-size:100% 100%,0 0,120px 120px;
   }
   body.isfahan-scales > header h1,body.isfahan-guide > header h1,body.isfahan-about > header h1 {
-    font-size: clamp(1.18rem,6.1vw,1.65rem);
+    font-size:clamp(1.18rem,6.1vw,1.65rem);text-align:center;
   }
+  body.isfahan-scales > header:has(.desktop-install-notice:not([hidden])) h1 {text-align:center;}
   body.isfahan-scales main {
-    background-position: left top,right top,left bottom 82px,right bottom 82px;
-    background-size: clamp(29px,12vw,52px) auto;
+    background-position:left top,right top,left top calc(var(--outer-scale-size) - 74px),right top calc(var(--outer-scale-size) - 74px);
+    background-size:clamp(42px,15vw,66px) auto;
   }
+  body.isfahan-scales main::after {height:29px;}
+  body > .wrap {background-size:42px auto;}
 }
-@media (forced-colors: active) {
+@media(forced-colors:active) {
+  body,body.isfahan-scales main,body.isfahan-tuner,body > .wrap,body > .bottom-nav,
   body.isfahan-scales > header,body.isfahan-guide > header,body.isfahan-about > header.about-header,
-  body.isfahan-scales main,body.isfahan-tuner,body.isfahan-scales .analyzer-drawer-header,body > .bottom-nav,body > .wrap { background-image: none; }
-}
-
-/* Align the title beneath its crest while retaining the existing install
-   invitation and the language selector as normal, accessible controls. */
-body.isfahan-scales > header h1,
-body.isfahan-guide > header h1,
-body.isfahan-about > header h1 { flex: 1 1 auto; min-width: 0; text-align: center; }
-body.isfahan-scales > header:has(.desktop-install-notice:not([hidden])) h1 { text-align: start; }
-@media (max-width:700px) {
-  body.isfahan-scales > header h1 { text-align:center; }
-  body.isfahan-scales > header:has(.desktop-install-notice:not([hidden])) h1 { text-align:center; }
+  body.isfahan-scales .analyzer-drawer-header,body.isfahan-scales .scale-keyboard-dock {background-image:none;}
+  body.isfahan-scales main::after {content:none;}
 }

@@ -158,3 +158,41 @@ test("floating dock sits below controls without a modal, and updates while open"
   await expect(panel).toBeHidden();
   await expect(launch).toHaveAttribute("aria-expanded","false");
 });
+
+test("closing the dock restores the original circle and scroll position after either octave", async ({page}) => {
+  await page.goto("/index.html?lang=en", {waitUntil:"domcontentloaded"});
+  const launch = page.locator("#scaleKeyboardButton");
+  const dock = page.locator("#scaleKeyboardDialog");
+  const circle = page.locator("#circleContainer");
+  const measure = () => circle.evaluate(el => {
+    const r = el.getBoundingClientRect();
+    return { top:r.top, left:r.left, width:r.width, height:r.height, scroll:window.scrollY };
+  });
+  async function checkReturn(before) {
+    await expect(dock).toBeHidden();
+    await expect(launch).toBeFocused();
+    await expect.poll(async () => {
+      const after = await measure();
+      return Math.max(...Object.keys(before).map(key => Math.abs(after[key] - before[key])));
+    }).toBeLessThanOrEqual(1);
+  }
+  await page.evaluate(() => window.scrollTo(0,0));
+  const initial = await measure();
+  await launch.click();
+  await expect(dock).toBeVisible();
+  await dock.locator("#scaleKeyboardClose").click();
+  await checkReturn(initial);
+  await launch.click();
+  await dock.getByRole("button",{name:"2 octaves",exact:true}).click();
+  await dock.getByRole("button",{name:"1 octave",exact:true}).click();
+  await dock.getByRole("button",{name:"2 octaves",exact:true}).click();
+  await page.keyboard.press("Escape");
+  await checkReturn(initial);
+  // Preserve a nonzero starting scroll too, rather than always jumping to top.
+  await page.evaluate(() => window.scrollTo(0,35));
+  await launch.scrollIntoViewIfNeeded();
+  const scrolled = await measure();
+  await launch.click();
+  await dock.locator("#scaleKeyboardClose").click();
+  await checkReturn(scrolled);
+});

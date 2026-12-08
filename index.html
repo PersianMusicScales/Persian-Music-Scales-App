@@ -93,7 +93,7 @@
 
   <!-- Link to External CSS -->
   <link rel="stylesheet" href="csss/indexstyle.css?v=20261111-avaz-color" />
-  <link rel="stylesheet" href="csss/scale-keyboard.css" />
+  <link rel="stylesheet" href="csss/scale-keyboard.css?v=20261208-keyboard2" />
   <link rel="stylesheet" href="csss/audio-analyzer.css?v=20261121-v4" />
   <link rel="stylesheet" href="csss/bottom-nav.css?v=20261111-unified" />
 
@@ -281,6 +281,9 @@
          document flow. It follows the existing circle without moving it. -->
     <div class="play-button-container">
       <aside id="keySignatureWidget" class="key-signature-widget" aria-label="Dynamic scale notation">
+        <button id="scaleKeyboardButton" class="scale-keyboard-launch" type="button" aria-label="Play the scale yourself" aria-haspopup="dialog" aria-controls="scaleKeyboardDialog">
+    <span class="scale-keyboard-badge"><svg viewBox="0 0 32 25" width="21" height="17" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="23" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7 1v23M13 1v23M19 1v23M25 1v23" stroke="currentColor" stroke-width="1.4"/><path d="M5 1h4v13H5zM11 1h4v13h-4zM23 1h4v13h-4z" fill="currentColor"/></svg></span>
+  </button>
         <button id="keySignatureButton" type="button" class="key-signature-button"
                 aria-expanded="false" aria-controls="keySignaturePopover"
                 aria-label="Open scale notation">
@@ -422,12 +425,15 @@
 
 
 
-  <button id="scaleKeyboardButton" class="scale-keyboard-launch" type="button" aria-label="Play the scale yourself" aria-haspopup="dialog" aria-controls="scaleKeyboardDialog">
-    <svg viewBox="0 0 32 25" width="28" height="23" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="23" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7 1v23M13 1v23M19 1v23M25 1v23" stroke="currentColor" stroke-width="1.4"/><path d="M5 1h4v13H5zM11 1h4v13h-4zM23 1h4v13h-4z" fill="currentColor"/></svg>
-  </button>
   <dialog id="scaleKeyboardDialog" class="scale-keyboard-dialog" aria-labelledby="scaleKeyboardTitle" aria-describedby="scaleKeyboardHelp">
     <header class="scale-keyboard-header"><h2 id="scaleKeyboardTitle">Scale keyboard</h2><button id="scaleKeyboardClose" type="button">Close</button></header>
-    <p id="scaleKeyboardHelp">Tap a pad or use A S D F G H J K.</p>
+    <div class="scale-keyboard-toolbar">
+      <div id="scaleKeyboardRange" class="scale-keyboard-range" role="group" aria-label="Keyboard range">
+        <button type="button" data-octaves="1" aria-pressed="true">1 octave</button>
+        <button type="button" data-octaves="2" aria-pressed="false">2 octaves</button>
+      </div>
+      <p id="scaleKeyboardHelp">Tap the notes to play.</p>
+    </div>
     <div id="scaleKeyboardKeys" class="scale-piano-keys" dir="ltr"></div>
     <p id="scaleKeyboardStatus" role="status" aria-live="polite"></p>
   </dialog>
@@ -860,8 +866,8 @@
   <!-- External Scripts -->
   <script src="src/key-signature.js"></script>
   <script src="src/modal-roles.js"></script>
-  <script src="src/scale-piano.js"></script>
-  <script src="src/index.js?v=20261208-piano"></script>
+  <script src="src/scale-piano.js?v=20261208-keyboard2"></script>
+  <script src="src/index.js?v=20261208-keyboard2"></script>
   <script src="src/v4-panel.js"></script>
   <script src="src/audio-analyzer.js?v=20261121-best-match"></script>
 </body>

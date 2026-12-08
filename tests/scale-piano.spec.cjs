@@ -72,3 +72,40 @@ test("Play Scale schedules the same piano voice on all fifteen exact pitches", a
   const played = await page.evaluate(() => window.scaleVoiceCalls[15]);
   expect(played.hz).toBeCloseTo(calls[1].hz, 7);
 });
+
+test("compact launcher is anchored above notation and keyboard expands to exactly two octaves", async ({ page }) => {
+  await page.goto("/index.html?lang=en", { waitUntil: "domcontentloaded" });
+  const launch = page.locator("#scaleKeyboardButton");
+  const notation = page.locator("#keySignatureButton");
+  await expect(page.locator("#keySignatureWidget > #scaleKeyboardButton")).toHaveCount(1);
+  const a = await launch.boundingBox(), b = await notation.boundingBox();
+  expect(a.width).toBe(44);
+  expect(a.y + a.height).toBeLessThanOrEqual(b.y + 4);
+  expect(a.x + a.width / 2).toBeCloseTo(b.x + b.width / 2, 0);
+  await launch.click();
+  const panel = page.locator("#scaleKeyboardDialog"), keys = panel.locator(".scale-piano-key");
+  const desktop = await page.evaluate(() => matchMedia("(hover: hover) and (pointer: fine)").matches);
+  await expect(keys).toHaveCount(8);
+  await expect(panel.locator(".piano-shortcut")).toHaveCount(desktop ? 8 : 0);
+  if (!desktop) await expect(page.locator("#scaleKeyboardHelp")).toHaveText("Tap the notes to play.");
+  await panel.getByRole("button", {name:"2 octaves",exact:true}).click();
+  await expect(keys).toHaveCount(15);
+  await expect(panel.locator('[data-octaves="2"]')).toHaveAttribute("aria-pressed","true");
+  const values = await keys.evaluateAll(els => els.map(el => ({cents:+el.dataset.cents,hz:+el.dataset.hz})));
+  expect(values.map(v=>v.cents)).toEqual([0,150,300,500,700,800,1000,1200,1350,1500,1700,1900,2000,2200,2400]);
+  for (const v of values) expect(1200*Math.log2(v.hz/values[0].hz)).toBeCloseTo(v.cents,8);
+  await expect(panel.locator(".piano-tonic")).toHaveCount(3);
+  await expect(panel.locator(".piano-shortcut")).toHaveCount(desktop ? 15 : 0);
+  if (desktop) {
+    await page.keyboard.press("q");
+    await expect(keys.nth(8)).toHaveClass(/key-sounding/);
+  } else {
+    await keys.nth(8).tap();
+    await expect(keys.nth(8)).toHaveClass(/key-sounding/);
+  }
+  await panel.getByRole("button", {name:"1 octave",exact:true}).click();
+  await expect(keys).toHaveCount(8);
+  await page.keyboard.press("Escape");
+  await expect(panel).not.toBeVisible();
+  await expect(launch).toBeFocused();
+});

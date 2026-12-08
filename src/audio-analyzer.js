@@ -1035,16 +1035,16 @@
   }
 
   function bindEvents() {
-    elements.launch.addEventListener("click", () => {
+    elements.launch.addEventListener("click", (event) => {
       closeQuickFinder({ restoreFocus: false, cancelRecording: false });
       // "Analyze Track" is the entry point for another upload. Always start
       // at Section 1, even when an earlier track has analysis results.
       // The separate Results shortcut continues to reopen Section 4.
-      openDrawer({ preferResults: false });
+      openDrawer({ preferResults: false, opener: event.currentTarget });
     });
     elements.badgeView?.addEventListener("click", (event) => {
       event.stopPropagation(); // Don't rotate the underlying circle.
-      if (state.analysis?.events?.length || state.analysisFailure) openDrawer({ preferResults: true });
+      if (state.analysis?.events?.length || state.analysisFailure) openDrawer({ preferResults: true, opener: event.currentTarget });
     });
     elements.badgeStop?.addEventListener("click", (event) => {
       event.stopPropagation();
@@ -1056,7 +1056,7 @@
     });
     elements.badgeChip?.addEventListener("click", (event) => {
       event.stopPropagation();
-      if (state.analysis?.events?.length || state.analysisFailure) openDrawer({ preferResults: true });
+      if (state.analysis?.events?.length || state.analysisFailure) openDrawer({ preferResults: true, opener: event.currentTarget });
     });
     elements.failureRetry?.addEventListener("click", () => {
       const recorder = state.recorder;
@@ -1214,9 +1214,10 @@
     });
 
     document.addEventListener("keydown", (event) => {
-      if (event.key !== "Escape") return;
-      if (elements.drawer.classList.contains("open")) closeDrawer();
-      else if (isQuickFinderOpen()) closeQuickFinder();
+      if (elements.drawer.classList.contains("open")) {
+        if (event.key === "Escape") { event.preventDefault(); closeDrawer(); }
+        else if (event.key === "Tab") trapDrawerTab(event);
+      } else if (event.key === "Escape" && isQuickFinderOpen()) closeQuickFinder();
     });
   }
 
@@ -1924,7 +1925,34 @@
     }
   }
 
-  function openDrawer({ preferResults = false } = {}) {
+  let drawerOpener = null;
+  let drawerFocusTimer = 0;
+
+  function canReceiveDrawerFocus(node) {
+    return node instanceof HTMLElement && node.isConnected && !node.matches(":disabled") &&
+      !node.closest("[hidden], [inert], [aria-hidden=true]") &&
+      node.getClientRects().length > 0 && getComputedStyle(node).visibility === "visible";
+  }
+
+  function trapDrawerTab(event) {
+    const focusable = Array.from(elements.drawer.querySelectorAll(
+      'a[href], button, input, select, textarea, summary, [tabindex], [contenteditable=true]'
+    )).filter(node => node.tabIndex >= 0 && canReceiveDrawerFocus(node));
+    const first = focusable[0] || elements.close;
+    const last = focusable[focusable.length - 1] || first;
+    const active = document.activeElement;
+    if (!focusable.includes(active) || (event.shiftKey ? active === first : active === last)) {
+      event.preventDefault();
+      (event.shiftKey ? last : first).focus({ preventScroll: true });
+    }
+  }
+
+  function openDrawer({ preferResults = false, opener = null } = {}) {
+    const wasOpen = elements.drawer.classList.contains("open");
+    if (!wasOpen) {
+      drawerOpener = opener || (document.activeElement !== document.body && !elements.drawer.contains(document.activeElement)
+        ? document.activeElement : elements.comboToggle);
+    }
     elements.drawer.classList.add("open");
     elements.backdrop.classList.add("open");
     elements.drawer.setAttribute("aria-hidden", "false");
@@ -1943,10 +1971,22 @@
           scroller.getBoundingClientRect().top - 8;
       }
     });
-    setTimeout(() => elements.close.focus({ preventScroll: true }), 80);
+    clearTimeout(drawerFocusTimer);
+    if (!wasOpen) {
+      elements.close.focus({ preventScroll: true });
+      drawerFocusTimer = setTimeout(() => {
+        if (elements.drawer.classList.contains("open") && !elements.drawer.contains(document.activeElement)) {
+          elements.close.focus({ preventScroll: true });
+        }
+      }, 80);
+    }
   }
 
   function closeDrawer({ restoreFocus = true } = {}) {
+    const wasOpen = elements.drawer.classList.contains("open");
+    const opener = drawerOpener;
+    drawerOpener = null;
+    clearTimeout(drawerFocusTimer);
     if (state.recorder.recording || state.recorder.starting) {
       cancelMicrophoneRecording({ announce: false });
     }
@@ -1957,14 +1997,17 @@
     elements.backdrop.classList.remove("open");
     elements.drawer.setAttribute("aria-hidden", "true");
     document.body.classList.remove("analyzer-lock-scroll");
-    if (restoreFocus) elements.launch.focus({ preventScroll: true });
+    if (restoreFocus && wasOpen) {
+      const target = [opener, elements.comboToggle, elements.launch].find(canReceiveDrawerFocus);
+      target?.focus({ preventScroll: true });
+    }
   }
 
   function scheduleAutomaticDrawerClose(delay = 1350) {
     clearTimeout(state.autoCloseTimer);
     elements.drawer.classList.add("analysis-complete");
     state.autoCloseTimer = window.setTimeout(() => {
-      closeDrawer({ restoreFocus: false });
+      closeDrawer();
     }, delay);
   }
 

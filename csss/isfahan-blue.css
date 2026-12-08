@@ -148,12 +148,12 @@ body > .wrap footer { border-top-color: var(--isfahan-edge); }
 body.isfahan-scales > header,
 body.isfahan-guide > header,
 body.isfahan-about > header.about-header {
-  padding-top: 40px;
+  padding-top: 47px;
   padding-bottom: 10px;
   background-image: var(--isfahan-arch-v2),linear-gradient(var(--isfahan-gold),var(--isfahan-gold)),var(--isfahan-tile);
   background-repeat: no-repeat,no-repeat,repeat;
   background-position: center top,center bottom,center;
-  background-size: min(640px,100%) 36px,100% 1px,96px 96px;
+  background-size: min(640px,100%) 43px,100% 1px,96px 96px;
   background-color: var(--isfahan-ivory);
   box-shadow: 0 3px 12px rgba(21,59,93,.13);
 }
@@ -205,8 +205,8 @@ body > .wrap {
 }
 @media (max-width: 700px) {
   body.isfahan-scales > header,body.isfahan-guide > header,body.isfahan-about > header.about-header {
-    padding-top: 31px; padding-bottom: 8px;
-    background-size: 100% 30px,100% 1px,96px 96px;
+    padding-top: 39px; padding-bottom: 8px;
+    background-size: 100% 36px,100% 1px,96px 96px;
   }
   body.isfahan-scales > header h1,body.isfahan-guide > header h1,body.isfahan-about > header h1 {
     font-size: clamp(1.18rem,6.1vw,1.65rem);

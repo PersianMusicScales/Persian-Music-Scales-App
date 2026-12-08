@@ -17,7 +17,7 @@ import sys
 import tempfile
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import unquote, urlsplit
+from urllib.parse import unquote
 
 import joblib
 import numpy as np
@@ -224,8 +224,29 @@ const p=document.createElement('p');p.textContent='These scores are not calibrat
 </script></body></html>'''
 
 
-def serve(root: Path, output: Path, port: int):
-    meta, model, stuff = load_frozen(root, output)
+def upload_filename(suffix):
+    match suffix:
+        case '.flac': return 'input.flac'
+        case '.wav': return 'input.wav'
+        case '.mp3': return 'input.mp3'
+        case '.m4a': return 'input.m4a'
+        case '.aac': return 'input.aac'
+        case '.ogg': return 'input.ogg'
+        case '.aiff': return 'input.aiff'
+        case '.aif': return 'input.aif'
+        case '.opus': return 'input.opus'
+        case _: raise ValueError('Unsupported audio file extension')
+
+
+def serve(root: Path, output: Path, port: int, release_script: Path | None = None):
+    if release_script is None:
+        meta, model, stuff = load_frozen(root, output)
+    else:
+        # Explicitly selected trusted original source verifies the original
+        # model and all fingerprints. Only this patched module serves HTTP.
+        from reference import release_module
+        original = release_module(release_script)
+        meta, model, stuff = original.load_frozen(root, output)
     pre,v4,core,champion,state,rows,cache,hashes = stuff
     blocked={Path(r['source']).name.lower() for r in rows if r['split']=='test'}
     class Handler(BaseHTTPRequestHandler):
@@ -234,9 +255,13 @@ def serve(root: Path, output: Path, port: int):
             origin = self.headers.get('Origin', '')
             if not origin:
                 return None  # Direct same-origin calls and local CLI clients.
-            parsed = urlsplit(origin)
-            if parsed.scheme == 'http' and parsed.hostname in ('localhost', '127.0.0.1'):
-                return origin
+            # Return only canonical server-generated origins, not request text.
+            loopback = f'http://127.0.0.1:{self.server.server_port}'
+            localhost = f'http://localhost:{self.server.server_port}'
+            if origin == loopback:
+                return loopback
+            if origin == localhost:
+                return localhost
             return False
 
         def send_local_cors(self):
@@ -287,10 +312,10 @@ def serve(root: Path, output: Path, port: int):
                 size=int(self.headers.get('Content-Length','0'))
                 name=Path(unquote(self.headers.get('X-Filename',''))).name
                 if size<1024 or size>MAX_UPLOAD:raise ValueError('Upload must be between 1 KB and 80 MB')
-                if Path(name).suffix.lower() not in EXTENSIONS:raise ValueError('Unsupported audio file extension')
+                filename=upload_filename(Path(name).suffix.lower())
                 if name.lower() in blocked:raise ValueError('Reserved KDC final-test filename blocked')
                 with tempfile.TemporaryDirectory(prefix='radif_local_') as folder:
-                    audio=Path(folder)/('input'+Path(name).suffix.lower())
+                    audio=Path(folder)/filename
                     remaining=size
                     with audio.open('wb') as dest:
                         while remaining:
@@ -317,11 +342,13 @@ def main():
     p.add_argument('action',choices=['freeze','final-test','serve','status'])
     p.add_argument('--root',type=Path,default=Path.home()/'Desktop'/'Scale detection')
     p.add_argument('--port',type=int,default=8765)
+    p.add_argument('--release-script',type=Path,help='Trusted original source for an already-frozen model (serve only)')
     args=p.parse_args()
+    if args.release_script and args.action != 'serve':p.error('--release-script is only for serve')
     root=args.root.resolve(); output=root/'radif_release_v1'
     if args.action=='freeze':freeze(root,output)
     elif args.action=='final-test':final_test(root,output)
-    elif args.action=='serve':serve(root,output,args.port)
+    elif args.action=='serve':serve(root,output,args.port,args.release_script)
     else:
         for name in ['frozen.json','FINAL_TEST_STARTED.lock','final_test_summary.json']:
             print(name, 'EXISTS' if (output/name).exists() else 'not present')

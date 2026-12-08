@@ -11,6 +11,7 @@ test("oversized replacement is rejected before reading and keeps the previous tr
   for (let i=0; i<samples; i++) wav.writeInt16LE(Math.round(6000 * Math.sin(2*Math.PI*440*i/rate)), 44+i*2);
   await file.setInputFiles({ name: "valid.wav", mimeType: "audio/wav", buffer: wav });
   await expect(page.locator("#trackName")).toHaveText("valid.wav");
+  await expect(page.locator("#analysisAudio > source")).toHaveAttribute("src", /^blob:/);
   await expect(page.locator("#analyzeTrackButton")).toBeEnabled({ timeout: 30000 });
   await page.evaluate(() => {
     const original = Object.getOwnPropertyDescriptor(Blob.prototype, "size").get;

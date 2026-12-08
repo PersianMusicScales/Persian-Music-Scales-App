@@ -1634,3 +1634,59 @@ footer {
     padding-inline: 8px 4px;
   }
 }
+
+/* Stable scale composition: changing a pitch from a plain letter to a
+   superscript accidental must not change the toolbar's intrinsic height.
+   Keep the same circle size/angles and let short screens scroll naturally. */
+.scale-controls > .scale-reference-row {
+  height: 56px;
+  min-height: 56px;
+  max-height: 56px;
+}
+.scale-controls .scale-reference-row #labelAtZeroAngle {
+  line-height: 1;
+}
+.scale-controls .scale-reference-row #labelAtZeroAngle sup {
+  position: relative;
+  vertical-align: baseline;
+  top: -.43em;
+  font-size: .68em;
+  line-height: 0;
+}
+body > main {
+  justify-content: flex-start;
+  padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+}
+#circleContainer { flex: 0 0 auto; }
+.play-button-container { flex: 0 0 auto; }
+.scale-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 0 0 auto;
+  gap: 12px;
+  width: min(860px, calc(100% - 32px));
+  margin: 14px auto 0;
+  min-height: 48px;
+}
+.scale-meta > .legend {
+  position: static;
+  padding: 0;
+  flex-shrink: 0;
+}
+.scale-meta > footer {
+  position: static;
+  font-size: .75rem;
+  color: #5b5144;
+  flex-shrink: 0;
+}
+@media (max-width:700px) {
+  .scale-controls > .scale-reference-row { height:58px; min-height:58px; max-height:58px; }
+  .scale-meta { width:calc(100% - 26px); gap:8px; }
+  .scale-meta > .legend { font-size:.75rem; }
+  .scale-meta .legend-row { gap:8px; }
+  .scale-meta > footer { font-size:.68rem; }
+}
+@media (max-width:350px) {
+  .scale-meta { flex-wrap:wrap; gap:5px; }
+}

@@ -32,3 +32,10 @@ jobs:
             test-results/
             playwright-report/
           if-no-files-found: ignore
+      - name: Upload Isfahan visual review screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: isfahan-visual-review
+          path: isfahan-review/
+          if-no-files-found: ignore

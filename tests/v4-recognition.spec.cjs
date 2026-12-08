@@ -33,6 +33,10 @@ test("upload recognizes Natural Minor, respects its tonic, and releases it when 
   const minor = [0, 2, 3, 5, 7, 8, 10, 12];
   await file.setInputFiles({ name: "D-minor.wav", mimeType: "audio/wav", buffer: scaleWav(62, minor) });
   await expect(page.locator("#v4Result")).toHaveText("Natural Minor · D", { timeout: 30000 });
+  await expect(page.locator("#candidateList .candidate-item").first()).toContainText("%");
+  await expect(page.locator("#candidateList .candidate-item").first().locator(".candidate-label > strong")).not.toBeEmpty();
+  await expect(page.locator("#candidateComparison .candidate-metric")).toHaveCount(6);
+  await expect(page.locator("#candidateComparison .metric-bar > i")).toHaveCount(6);
   await expect(page.locator("#scaleSelector")).toHaveValue("minor");
   await expect(page.locator("#manualTonic")).toHaveValue("4");
   await expect(page.locator("#analysisMiniBadgeText")).toContainText("Minor · D");

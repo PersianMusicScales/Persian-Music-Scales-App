@@ -2578,7 +2578,7 @@
     elements.confidenceRing.style.setProperty("--confidence-angle", `${selected.matchPercent * 3.6}deg`);
 
     renderAmbiguityNotice(candidates);
-    elements.candidateList.innerHTML = "";
+    elements.candidateList.replaceChildren();
     const bestPercent = automatic.matchPercent;
     candidates.forEach((candidate, index) => {
       const button = document.createElement("button");
@@ -2591,14 +2591,20 @@
       if (isSelected) button.classList.add("selected");
       if (index > 0 && bestPercent - candidate.matchPercent <= 7) button.classList.add("close-candidate");
       const evidence = `${t("metricTonic")}: ${Math.round(candidate.tonicEvidence * 100)}% · ${t("metricEnding")}: ${Math.round(candidate.endingEvidence * 100)}%`;
-      button.innerHTML = `
-        <span class="candidate-rank">${index + 1}</span>
-        <span class="candidate-label">
-          <strong>${escapeHtml(scaleDisplayName(candidate.scaleName))} · ${escapeHtml(pitchClassName(candidate.tonicBin))}</strong>
-          <small>${escapeHtml(evidence)}${index === 0 ? ` · ${escapeHtml(t("autoLabel"))}` : ""}</small>
-        </span>
-        <span class="candidate-score">${candidate.matchPercent}%</span>
-      `;
+      const rank = document.createElement("span");
+      rank.className = "candidate-rank";
+      rank.textContent = String(index + 1);
+      const label = document.createElement("span");
+      label.className = "candidate-label";
+      const name = document.createElement("strong");
+      name.textContent = `${scaleDisplayName(candidate.scaleName)} · ${pitchClassName(candidate.tonicBin)}`;
+      const detail = document.createElement("small");
+      detail.textContent = evidence + (index === 0 ? ` · ${t("autoLabel")}` : "");
+      label.append(name, detail);
+      const score = document.createElement("span");
+      score.className = "candidate-score";
+      score.textContent = `${candidate.matchPercent}%`;
+      button.append(rank, label, score);
       elements.candidateList.appendChild(button);
     });
 
@@ -2818,7 +2824,7 @@
   function populateManualTonicOptions() {
     if (!elements.manualTonic) return;
     const selected = elements.manualTonic.value;
-    elements.manualTonic.innerHTML = "";
+    elements.manualTonic.replaceChildren();
     for (let pitchClass = 0; pitchClass < 24; pitchClass += 1) {
       const option = document.createElement("option");
       option.value = String(pitchClass);
@@ -2870,10 +2876,25 @@
       [t("metricOutside"), candidate.outsideEnergy],
     ];
     elements.candidateComparison.classList.add("visible");
-    elements.candidateComparison.innerHTML = `<div class="candidate-metrics">${metrics.map(([label, value]) => {
+    const group = document.createElement("div");
+    group.className = "candidate-metrics";
+    for (const [label, value] of metrics) {
       const percent = Math.round(clamp(value, 0, 1) * 100);
-      return `<div class="candidate-metric"><small>${escapeHtml(label)}</small><strong>${percent}%</strong><div class="metric-bar"><i style="width:${percent}%"></i></div></div>`;
-    }).join("")}</div>`;
+      const metric = document.createElement("div");
+      metric.className = "candidate-metric";
+      const title = document.createElement("small");
+      title.textContent = label;
+      const number = document.createElement("strong");
+      number.textContent = `${percent}%`;
+      const bar = document.createElement("div");
+      bar.className = "metric-bar";
+      const fill = document.createElement("i");
+      fill.style.width = `${percent}%`;
+      bar.append(fill);
+      metric.append(title, number, bar);
+      group.append(metric);
+    }
+    elements.candidateComparison.replaceChildren(group);
   }
 
   function renderAnalysisExplanation(candidate, candidates) {
@@ -3996,8 +4017,8 @@
     elements.resultPlaceholder.style.display = "block";
     elements.resultPlaceholder.textContent = t("resultEmpty");
     elements.bestMatch.classList.remove("visible");
-    elements.candidateList.innerHTML = "";
-    if (elements.candidateComparison) elements.candidateComparison.innerHTML = "";
+    elements.candidateList.replaceChildren();
+    if (elements.candidateComparison) elements.candidateComparison.replaceChildren();
     if (elements.ambiguityNotice) elements.ambiguityNotice.classList.remove("visible");
     if (elements.explanation) elements.explanation.textContent = "";
     elements.confidenceText.textContent = "0%";
@@ -4128,14 +4149,6 @@
     };
   }
 
-  function escapeHtml(value) {
-    return String(value)
-      .replaceAll("&", "&amp;")
-      .replaceAll("<", "&lt;")
-      .replaceAll(">", "&gt;")
-      .replaceAll('"', "&quot;")
-      .replaceAll("'", "&#039;");
-  }
 
   initialize();
 })();

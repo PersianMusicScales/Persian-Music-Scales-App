@@ -66,3 +66,8 @@ Natural Minor has a separate pitch test in the Windows page and the public analy
 The browser uses Web Audio for decoding and resampling, computes the frozen 225 features and evaluates the exported 200 trees. Web Audio and FFmpeg can differ at resampling, channel mixing and codec boundaries. On the three development performers, the original performer-held-out V4 predictions matched 29 of 49 labels (macro-F1 0.589). This is the opening-minute development result. Passage voting and Natural Minor have no independent accuracy estimate.
 
 To regenerate the static model from a verified local cache, run `python experimental/v4_comparison/export_browser_model.py PATH_TO_VERIFIED_CACHE data/v4-forest.json` from the project root. The exporter checks the original feature recipe and all 49 saved development predictions before writing the forest.
+
+
+### FFmpeg input isolation
+
+The decoder stages a copy of each local input under a fixed filename in a private temporary directory. The same FFmpeg options, PCM formats, sample rates and passage boundaries are used. This requires temporary disk space and may add I/O on long files. The archive cache fingerprints the extractor source, so this change deliberately invalidates its old recipe cache; rebuild from the original KDC ZIP and require all 49 historical predictions to match before accepting a new matrix. The browser recognition model is unchanged. For testing without KDC, use `python -m unittest discover -s experimental/v4_comparison/tests -p test_ffmpeg_input.py` with NumPy and FFmpeg installed.

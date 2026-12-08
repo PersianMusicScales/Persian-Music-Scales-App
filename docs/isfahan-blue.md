@@ -1,7 +1,11 @@
-# Isfahan Blue — rebuilt decorative layer
+# Isfahan Blue
 
-The rejected thin ribbon is replaced by one filled lapis crown, with a continuous scalloped outline, gold/ivory borders, central palmette and integrated floral spandrels. The asset spans the whole header on phones, without repetition. Desktop extends the matching band to the edges. Four fuller floral sprays surround the musical workspace. A continuous lower ornament lies in the existing reserved bottom padding; the fixed navigation uses a simple continuous gold/blue edge. The background is quiet ivory with a subtle original geometric lattice. All five SVGs are local, without external assets or fonts.
+The crown, flowering stems, lower buds and footer palmette come from the painted ornament in the owner's *Isfahan Blue Persian Music Scales UI Board*. Each motif has a transparent background. The wide crown extends a short section of the floral band, and the wide footer extends the gold rule on either side of the palmette. The paper tile uses a small unprinted area of the board.
 
-This revision deliberately preserves the previous validated header padding and typography, tonic-row layout fix, circle positions, legend, all application JavaScript, numerical data, functional state colors, logo, navigation geometry and keyboard behavior. No ornament is placed inside either circle. The decorative footer is noninteractive and cannot block clicks. The SVGs are hand-drawn vector interpretations of the supplied reference, not exact image extractions.
+The shared stylesheet places these local WebP assets behind the interface. The circle, labels, keyboard, navigation and language-specific text remain live elements. The service worker precaches the artwork.
 
-The browser suite checks local assets, geometry and semantic colors, 24 transpositions in three languages, keyboard/analyzer interaction and the continuous non-repeated crown. Actual browser screenshots are uploaded as `isfahan-visual-review`. Visual acceptance and physical phone review remain necessary.
+## Rendered application
+
+[Desktop, 1440 × 960](isfahan-blue/desktop.webp) · [Mobile, 390 × 844](isfahan-blue/mobile.webp)
+
+The Playwright workflow also captures both keyboard ranges, the analyzer, tuner, guide, about page, Persian layout and reference page in the `isfahan-visual-review` artifact.

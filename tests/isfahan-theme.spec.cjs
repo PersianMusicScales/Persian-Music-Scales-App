@@ -4,7 +4,7 @@ test("Isfahan theme loads locally on every app surface", async ({page}) => {
     await page.goto(path+"?lang=en",{waitUntil:"domcontentloaded"});
     await expect.poll(()=>page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue("--isfahan-blue").trim())).toBe("#0d4c8c");
     expect(await page.evaluate(()=>getComputedStyle(document.body).backgroundImage)).toContain("isfahan-");
-    for (const asset of ["isfahan-crown-v4.svg","isfahan-vine-left-v4.svg","isfahan-vine-right-v4.svg","isfahan-footer-v4.svg","isfahan-paper-v4.svg"]) {
+    for (const asset of ["isfahan-bud-right.webp", "isfahan-bud.webp", "isfahan-crown-wide.webp", "isfahan-crown.webp", "isfahan-footer.webp", "isfahan-footer-wide.webp", "isfahan-paper.webp", "isfahan-spray-right.webp", "isfahan-spray.webp"]) {
       const result = await page.request.get("/assets/theme/"+asset);
       expect(result.ok()).toBe(true);
     }
@@ -107,7 +107,7 @@ test("reference-inspired header is present and all 24 transpositions keep the la
         for(const s of Object.keys(first)) for(let j=0;j<4;j++) expect(Math.abs(now[s][j]-first[s][j]),s+" rotation "+n).toBeLessThanOrEqual(1);
       }
       expect(names.size).toBeGreaterThan(10);
-      await expect(page.locator("body > header")).toHaveCSS("background-image",/isfahan-crown-v4/);
+      await expect(page.locator("body > header")).toHaveCSS("background-image",/isfahan-crown(?:-wide)?\.webp/);
       expect(await page.locator("#outerScale").evaluate(el=>getComputedStyle(el,"::before").backgroundImage)).toBe("none");
       expect(await page.locator("#diatonicScale").evaluate(el=>getComputedStyle(el,"::before").backgroundImage)).toBe("none");
     }
@@ -121,14 +121,14 @@ test("full crown artwork is not a repeating ribbon and does not intercept intera
     const s = getComputedStyle(el);
     return {image:s.backgroundImage,size:s.backgroundSize,repeat:s.backgroundRepeat,height:el.getBoundingClientRect().height};
   });
-  expect(values.image).toContain("isfahan-crown-v4.svg");
+  expect(values.image).toMatch(/isfahan-crown(?:-wide)?\.webp/);
   expect(values.repeat.split(",")[0].trim()).toBe("no-repeat");
   expect(values.size.split(",")[0]).toContain("100%");
   expect(values.height).toBeGreaterThan(50);
-  await expect(page.locator("main")).toHaveCSS("background-image",/isfahan-vine-left-v4/);
+  await expect(page.locator("main")).toHaveCSS("background-image",/isfahan-spray.webp/);
   const footer=await page.locator("main").evaluate(el=>{
     const s=getComputedStyle(el,"::after");return {image:s.backgroundImage,pointer:s.pointerEvents};
   });
-  expect(footer.image).toContain("isfahan-footer-v4.svg");
+  expect(footer.image).toMatch(/isfahan-footer(?:-wide)?\.webp/);
   expect(footer.pointer).toBe("none");
 });

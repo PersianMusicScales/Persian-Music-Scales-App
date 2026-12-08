@@ -16,6 +16,9 @@
     displayName: "Jane Oshagh",
   });
 
+  // Encoded file limit bounds the initial read, not decoded PCM memory.
+  const MAX_AUDIO_FILE_BYTES = 50 * 1024 * 1024;
+
   const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
     (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   const IS_MOBILE = IS_IOS || /Android|webOS|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
@@ -160,6 +163,7 @@
       disclaimer: "This is a best-match educational analysis, not a definitive dastgah or gusheh classification. Intonation, variable tones, melodic function and modulation can require expert interpretation.",
       fileTooLong: "Only the first 20 minutes will be analyzed and animated.",
       noVoiced: "No stable melodic pitches were found. Try the full-mix mode or a clearer melody-dominant recording.",
+      fileSizeLimit: "Audio file exceeds 50 MiB. Trim or split the recording (ideally to 20 minutes or less) and try again.",
       unsupported: "This browser could not decode the selected audio file.",
       badge: "Detected",
       centsHigh: "{n} cents high",
@@ -333,6 +337,7 @@
       disclaimer: "Il s’agit d’une analyse pédagogique de correspondance, et non d’une classification définitive du dastgah ou du gusheh.",
       fileTooLong: "Seules les 20 premières minutes seront analysées et animées.",
       noVoiced: "Aucune hauteur mélodique stable n’a été trouvée. Essayez le mode mix complet ou un enregistrement plus clair.",
+      fileSizeLimit: "Le fichier audio dépasse 50 Mio. Coupez ou divisez l’enregistrement (idéalement en segments de 20 minutes maximum), puis réessayez.",
       unsupported: "Ce navigateur n’a pas pu décoder le fichier audio.",
       badge: "Détecté",
       centsHigh: "{n} cents au-dessus",
@@ -506,6 +511,7 @@
       disclaimer: "این نتیجه یک تطبیق آموزشی است و تشخیص قطعی دستگاه یا گوشه نیست. کوک اجرایی، نت‌های متغیر، نقش ملودیک و مدگردی ممکن است به تفسیر تخصصی نیاز داشته باشند.",
       fileTooLong: "فقط ۲۰ دقیقهٔ نخست تحلیل و متحرک‌سازی می‌شود.",
       noVoiced: "نت ملودیک پایداری پیدا نشد. حالت میکس کامل یا یک ضبط واضح‌تر را امتحان کنید.",
+      fileSizeLimit: "حجم فایل صوتی بیش از ۵۰ مِبی‌بایت است. ضبط را کوتاه یا تقسیم کنید (ترجیحاً به بخش‌های حداکثر ۲۰ دقیقه‌ای) و دوباره تلاش کنید.",
       unsupported: "مرورگر نتوانست فایل صوتی انتخاب‌شده را بخواند.",
       badge: "تشخیص",
       centsHigh: "{n} سنت بالاتر",
@@ -2126,6 +2132,12 @@
     );
     if (!isAudio) {
       setStatus(t("unsupported"), 0, true);
+      return false;
+    }
+
+    if (file.size > MAX_AUDIO_FILE_BYTES) {
+      setStatus(t("fileSizeLimit"), 0, true);
+      if (origin === "microphone") updateRecordingFeedback(t("fileSizeLimit"), 0, "error");
       return false;
     }
 

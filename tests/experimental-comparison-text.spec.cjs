@@ -20,3 +20,29 @@ test("comparison displays server-provided diagnostics as plain text", async ({ p
   await expect(page.locator('[data-test="not-markup"]')).toHaveCount(0);
   await expect(page.locator("#progress")).toHaveText("Comparison complete.");
 });
+
+
+test("local comparison attaches selected recording exclusively to an audio source", async ({page}) => {
+  await page.goto("/experimental/v4_comparison/compare.html");
+  const field = page.locator("#file");
+  await field.setInputFiles({name:"sample.wav",mimeType:"audio/wav",buffer:Buffer.from("local media fixture")});
+  const player = page.locator("audio#audio");
+  const source = player.locator("source");
+  await expect(source).toHaveAttribute("src", /^blob:/);
+  expect(await player.getAttribute("src")).toBeNull();
+  const first = await source.getAttribute("src");
+  await field.setInputFiles({name:"replacement.wav",mimeType:"audio/wav",buffer:Buffer.from("replacement")});
+  await expect(source).toHaveCount(1);
+  expect(await source.getAttribute("src")).not.toBe(first);
+  await field.setInputFiles([]);
+  await expect(source).toHaveCount(0);
+});
+
+
+test("comparison rejects an invalid object URL without attaching it to media", async ({page}) => {
+  await page.goto("/experimental/v4_comparison/compare.html");
+  await page.evaluate(() => { URL.createObjectURL = () => "javascript:void(0)"; });
+  await page.locator("#file").setInputFiles({name:"sample.wav",mimeType:"audio/wav",buffer:Buffer.from("local media fixture")});
+  await expect(page.locator("audio#audio > source")).toHaveCount(0);
+  await expect(page.locator("#go")).toBeDisabled();
+});

@@ -2155,7 +2155,20 @@
       // Commit the new session only after the complete file is decodable.
       // Creating its URL first lets an allocation failure preserve the old
       // session too. Cancel an ongoing microphone take only at this point.
+      if (!(elements.audio instanceof HTMLAudioElement)) throw new Error("Audio player unavailable");
       const newUrl = URL.createObjectURL(file);
+      // Object URLs must be same-origin blob URLs, without markup characters.
+      // Encode the URL for its URI context; ordinary browser-generated UUID
+      // blob URLs remain byte-for-byte identical, including the origin.
+      if (!newUrl.startsWith("blob:") || new URL(newUrl).origin !== location.origin ||
+          /["'&<>]/.test(newUrl) || encodeURI(newUrl) !== newUrl) {
+        URL.revokeObjectURL(newUrl);
+        throw new Error("Invalid local audio URL");
+      }
+      // A local file URL belongs only in a dedicated media source, never a
+      // generic DOM element's src property (which could refer to a script).
+      const audioSource = document.createElement("source");
+      audioSource.src = encodeURI(newUrl);
       if (state.recorder.recording || state.recorder.starting || state.recorder.stream) {
         cancelMicrophoneRecording({ announce: false });
       }
@@ -2170,7 +2183,7 @@
         : origin === "example"
           ? "example"
           : "file";
-      elements.audio.src = newUrl;
+      elements.audio.replaceChildren(audioSource);
       elements.audio.load();
       resumeOriginalAudioOutputIfPossible();
       applyAnalyzerDefaults({ announce: false });
@@ -2444,6 +2457,7 @@
     }
     state.activeEventIndex = -1;
     elements.audio.removeAttribute("src");
+    elements.audio.replaceChildren();
     elements.audio.load();
     elements.seek.value = "0";
     elements.currentTime.textContent = "0:00";

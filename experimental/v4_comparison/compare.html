@@ -63,11 +63,25 @@ function topNames(rows) {
   return rows.filter(row => rows[0].score - row.score <= 1e-12).map(row => names[row.label]).join(" / ");
 }
 field.onchange = () => {
+  if (!(player instanceof HTMLAudioElement)) return;
   player.pause();
   if (sourceUrl) URL.revokeObjectURL(sourceUrl);
   sourceUrl = field.files.length ? URL.createObjectURL(field.files[0]) : null;
-  if (sourceUrl) player.src = sourceUrl;
-  else { player.removeAttribute("src"); player.load(); }
+  player.removeAttribute("src");
+  player.replaceChildren();
+  if (sourceUrl) {
+    // Use only canonical same-origin object URLs in this media context.
+    if (!sourceUrl.startsWith("blob:") || new URL(sourceUrl).origin !== location.origin ||
+        /["'&<>]/.test(sourceUrl) || encodeURI(sourceUrl) !== sourceUrl) {
+      URL.revokeObjectURL(sourceUrl);
+      sourceUrl = null;
+    } else {
+      const audioSource = document.createElement("source");
+      audioSource.src = encodeURI(sourceUrl);
+      player.append(audioSource);
+    }
+  }
+  player.load();
   player.hidden = !sourceUrl;
   run.disabled = !sourceUrl;
   report = null; stopAt = null;

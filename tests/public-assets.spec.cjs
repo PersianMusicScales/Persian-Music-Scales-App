@@ -29,3 +29,28 @@ test("public metadata, original favicon and installation previews are consistent
  await page.goto("/htmls/offline.html",{waitUntil:"domcontentloaded"});
  await expect(page.locator('head meta[name=robots]')).toHaveAttribute("content","noindex");
 });
+
+test("publication preview never expands the mobile viewport with or without the theme",async({page})=>{
+ for(const width of [320,390,412]){
+  await page.setViewportSize({width,height:844});
+  await page.goto("/index.html?lang=en",{waitUntil:"domcontentloaded"});
+  const preview=page.locator(".project-preview img");
+  await preview.scrollIntoViewIfNeeded();
+  await expect.poll(()=>preview.evaluate(img=>img.complete&&img.naturalWidth>0)).toBeTruthy();
+  const measure=()=>page.evaluate(()=>{
+   const img=document.querySelector(".project-preview img"),card=document.querySelector(".project-introduction"),r=img.getBoundingClientRect(),c=card.getBoundingClientRect(),nav=document.querySelector(".bottom-nav").getBoundingClientRect();
+   return {overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth,viewport:document.documentElement.clientWidth,img:r.width,card:c.width,nav:nav.width};
+  });
+  const themed=await measure();
+  await page.evaluate(()=>{document.querySelector('link[href*="isfahan-blue.css"]').disabled=true;});
+  const base=await measure();
+  for(const sample of [themed,base]){
+   expect(sample.overflow).toBeLessThanOrEqual(2);
+   expect(sample.viewport).toBe(width);
+   expect(sample.img).toBeLessThanOrEqual(290);
+   expect(sample.img).toBeLessThanOrEqual(sample.card);
+   expect(sample.nav).toBeCloseTo(width,0);
+  }
+  expect(base.img).toBeCloseTo(themed.img,1);
+ }
+});

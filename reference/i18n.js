@@ -433,14 +433,22 @@
     ", présentation du dispositif de visualisation circulaire et des représentations numériques utilisées par l’application.",
     "، شرحِ ایدهٔ نمایش دایره‌ای و بازنمایی‌های عددیِ گام‌ها در برنامه."
   ],
-  "Open-source repository": [
-    "Dépôt du code source",
-    "مخزن کدِ متن‌باز"
+  "Public GitHub repository": [
+    "Dépôt GitHub public",
+    "مخزن عمومی گیت‌هاب"
   ],
   ", documenting the current analyzer, scale data and software behavior.": [
     ", pour le code de l’analyseur, les données des gammes et le fonctionnement du logiciel.",
     "، شامل کدِ تحلیل‌گر، داده‌های گام‌ها و مستندات عملکرد نرم‌افزار."
   ],
+  "Interval model provenance": ["Provenance du modèle d’intervalles", "منشأ مدل فاصله‌ها"],
+  "The app deliberately adopts the 24-tone equal-tempered framework proposed by Ali Naqi Khan Vaziri (علینقی وزیری). Vaziri presented this theory in Dastur-e tār (Berlin, 1922) and developed it in Musiqi-e naẓari (Tehran, 1934), volume 2. Each octave is divided into 24 equal steps of 50 cents (15° on the circle). The app maps a 1,200-cent octave to 360°: cents = angle × 1200 / 360. Its 100, 150, 200 and 250 cent intervals correspond to 30°, 45°, 60° and 75°. The app’s specific scale sequences are its implemented educational models within this framework, not verified transcriptions of Vaziri’s individual scale tables or measurements of every performance tradition.": [
+    "L’application adopte délibérément le cadre du tempérament égal à 24 degrés proposé par Ali Naqi Khan Vaziri (علینقی وزیری). Vaziri a présenté cette théorie dans Dastur-e tār (Berlin, 1922) et l’a développée dans Musiqi-e naẓari (Téhéran, 1934), volume 2. Chaque octave est divisée en 24 pas égaux de 50 cents (15° sur le cercle). L’application associe une octave de 1 200 cents à 360° : cents = angle × 1200 / 360. Les intervalles de 100, 150, 200 et 250 cents correspondent à 30°, 45°, 60° et 75°. Les suites de notes propres à l’application sont des modèles pédagogiques dans ce cadre, et non des transcriptions vérifiées des tableaux de Vaziri ni des mesures de toutes les traditions d’interprétation.",
+    "این برنامه آگاهانه از چارچوب اعتدال مساوی ۲۴ قسمتی پیشنهادی علینقی‌خان وزیری استفاده می‌کند. وزیری این نظریه را در دستور تار (برلین، ۱۹۲۲) مطرح کرد و در جلد دوم موسیقی نظری (تهران، ۱۹۳۴) بسط داد. هر اکتاو به ۲۴ گام مساوی ۵۰ سنتی (۱۵ درجه روی دایره) تقسیم می‌شود. در برنامه، اکتاو ۱۲۰۰ سنتی به ۳۶۰ درجه نگاشت می‌شود: سنت = زاویه × ۱۲۰۰ / ۳۶۰. فاصله‌های ۱۰۰، ۱۵۰، ۲۰۰ و ۲۵۰ سنت به‌ترتیب معادل ۳۰، ۴۵، ۶۰ و ۷۵ درجه‌اند. توالی‌های خاص گام‌ها در برنامه مدل‌های آموزشی پیاده‌سازی‌شده در این چارچوب هستند، نه رونویسی تأییدشده از جدول‌های وزیری یا اندازه‌گیری همهٔ سنت‌های اجرایی."
+  ],
+  "Encyclopaedia Iranica: Vaziri, Ali-Naqi": ["Encyclopaedia Iranica : Vaziri, Ali-Naqi", "دانشنامهٔ ایرانیکا: علینقی وزیری"],
+  "Hormoz Farhat, The Dastgāh Concept in Persian Music (1990), chapter 2, pp. 7–18": ["Hormoz Farhat, The Dastgāh Concept in Persian Music (1990), chapitre 2, p. 7–18", "هرمز فرهت، مفهوم دستگاه در موسیقی ایرانی (۱۹۹۰)، فصل دوم، صص. ۷–۱۸"],
+  "Published interval dataset": ["Jeu de données des intervalles publié", "مجموعه‌دادهٔ منتشرشدهٔ فاصله‌ها"],
   "Background musicology": [
     "Études musicologiques",
     "پژوهش‌های موسیقی‌شناختی"

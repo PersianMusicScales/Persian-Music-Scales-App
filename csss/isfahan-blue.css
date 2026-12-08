@@ -1,0 +1,138 @@
+/* Isfahan Blue — decorative shell only. The musical circles, labels,
+   interval swatches, recognition metrics, tuner meter and layout are excluded.
+   All ornaments are local, original SVG artwork; no external fonts or images. */
+:root {
+  --isfahan-paper: #faf4e5;
+  --isfahan-ivory: #fffaf0;
+  --isfahan-blue: #165681;
+  --isfahan-ink: #153b5d;
+  --isfahan-gold: #b48948;
+  --isfahan-edge: rgba(149,117,65,.48);
+  --isfahan-panel: rgba(255,250,240,.94);
+  --isfahan-shadow: 0 3px 12px rgba(21,59,93,.12);
+  --isfahan-tile: url("../assets/theme/isfahan-tile.svg");
+  --isfahan-arch: url("../assets/theme/isfahan-arch.svg");
+  --isfahan-left: url("../assets/theme/isfahan-spray-left.svg");
+  --isfahan-right: url("../assets/theme/isfahan-spray-right.svg");
+  --isfahan-trim: url("../assets/theme/isfahan-edge.svg");
+}
+html { background-color: var(--isfahan-paper); }
+body {
+  background-color: var(--isfahan-paper);
+  background-image: linear-gradient(90deg,rgba(244,227,195,.25),rgba(255,252,244,.65) 23%,rgba(255,252,244,.65) 77%,rgba(244,227,195,.25)),var(--isfahan-tile);
+  background-position: center top,center top;
+  background-size: 100% 100%,96px 96px;
+  background-repeat: no-repeat,repeat;
+}
+body.isfahan-scales::before,body.isfahan-guide::before,body.isfahan-about::before { background: transparent; }
+body.isfahan-tuner::after { background: transparent; }
+body.isfahan-scales > header,body.isfahan-guide > header,body.isfahan-about > header.about-header {
+  background-color: var(--isfahan-ivory);
+  background-image: var(--isfahan-arch),var(--isfahan-tile);
+  background-repeat: no-repeat,repeat;
+  background-position: center top,center;
+  background-size: min(330px,90%) 9px,96px 96px;
+  color: var(--isfahan-ink);
+  box-shadow: inset 0 -1px var(--isfahan-gold),0 2px 9px rgba(21,59,93,.10);
+}
+body.isfahan-scales > header h1,body.isfahan-guide > header h1,body.isfahan-about > header h1 { color: var(--isfahan-ink); text-shadow:none; }
+body.isfahan-scales > header .language-selector,body.isfahan-guide > header .language-selector,body.isfahan-about > header .language-selector,
+body.isfahan-tuner > .language-selector { background-color: var(--isfahan-ivory); color: var(--isfahan-ink); border-color: var(--isfahan-edge); }
+body.isfahan-scales main {
+  background-image: var(--isfahan-left),var(--isfahan-right);
+  background-position: left 5px top 5px,right 5px top 5px;
+  background-repeat: no-repeat;
+  background-size: clamp(42px,8vw,108px) auto;
+}
+/* Non-semantic controls only; no dimensions, font metrics or layout changes. */
+body.isfahan-scales .scale-controls { background-color: rgba(255,250,240,.24); }
+body.isfahan-scales .scale-controls > #scaleSelector,
+body.isfahan-scales .scale-controls > .avazha-container .avazha-button,
+body.isfahan-scales .scale-reference-row .modal-role-float-button,
+body.isfahan-scales .play-button-container > .key-signature-widget .key-signature-button {
+  background: var(--isfahan-panel); border-color: var(--isfahan-edge); box-shadow: var(--isfahan-shadow);
+}
+body.isfahan-scales .play-button-container > #playScale { box-shadow: 0 3px 9px rgba(74,38,53,.24),inset 0 0 0 1px rgba(255,250,240,.22); }
+body.isfahan-scales .analysis-combo:not(.recording) > .analysis-combo-toggle:not([aria-expanded="true"]) {
+  border-color: var(--isfahan-edge); box-shadow: var(--isfahan-shadow);
+}
+body.isfahan-scales .key-signature-popover,body.isfahan-scales .modal-role-popover,
+body.isfahan-scales #avazhaColumns.avazha-viewport-popover,body.isfahan-scales .popup-modal {
+  background-color: var(--isfahan-panel); border-color: var(--isfahan-edge);
+}
+body.isfahan-scales .scale-keyboard-dock {
+  background-color: rgba(255,250,240,.83); border-color: var(--isfahan-edge);
+  box-shadow: var(--isfahan-shadow); 
+}
+body.isfahan-scales .scale-keyboard-badge { border-color: var(--isfahan-edge); }
+body.isfahan-scales .legend .glow-sun { color: #382d20; text-shadow: none; }
+body.isfahan-scales main > footer { color: #5b5144; }
+body.isfahan-scales .project-introduction {
+  background: var(--isfahan-panel); border-color: var(--isfahan-edge); box-shadow: var(--isfahan-shadow);
+}
+body.isfahan-scales .project-introduction h2 { color: var(--isfahan-ink); }
+body.isfahan-scales .project-introduction a { color: var(--isfahan-blue); }
+body.isfahan-scales .audio-analyzer-drawer {
+  background: radial-gradient(ellipse at top,rgba(247,231,198,.56),transparent 40%),var(--isfahan-ivory);
+  border-color: var(--isfahan-edge);
+}
+body.isfahan-scales .analyzer-drawer-header {
+  box-shadow: inset 0 3px var(--isfahan-gold);
+}
+body.isfahan-scales .analyzer-card { background-color: var(--isfahan-panel); border-color: rgba(149,117,65,.32); box-shadow: var(--isfahan-shadow); }
+body.isfahan-scales .analyzer-card-heading h3 { color: var(--isfahan-ink); }
+/* Shared bottom navigation: retain the original four-tab geometry and icons. */
+body > .bottom-nav {
+  background-color: rgba(255,250,240,.96);
+  background-image: var(--isfahan-trim); background-position:center top;
+  background-size: 96px 5px; background-repeat: repeat-x;
+  box-shadow: 0 -2px 10px rgba(21,59,93,.13);
+}
+body > .bottom-nav > a { color: var(--isfahan-ink); }
+body > .bottom-nav > a.active,body > .bottom-nav > a[aria-current="page"] {
+  background-color: rgba(180,137,72,.13);
+  border-radius: 12px;
+}
+body.isfahan-tuner {
+  background-image: var(--isfahan-arch),var(--isfahan-left),var(--isfahan-right),var(--isfahan-tile);
+  background-position: center top,left 7px top 65px,right 7px top 65px,center top;
+  background-repeat: no-repeat,no-repeat,no-repeat,repeat;
+  background-size: min(380px,100%) 19px,clamp(50px,11vw,120px) auto,clamp(50px,11vw,120px) auto,96px 96px;
+}
+body.isfahan-guide main.container { background-color: var(--isfahan-panel) !important; box-shadow: var(--isfahan-shadow); }
+body.isfahan-guide .guide-page-title,body.isfahan-guide .guide-topic-title,
+body.isfahan-about .hero-card h1,body.isfahan-about .section-heading h2,
+body.isfahan-about .info-card h2,body.isfahan-about .support-card h2 { color: var(--isfahan-ink); }
+body.isfahan-guide .guide-topic,body.isfahan-about .hero-card,body.isfahan-about .projects-section,
+body.isfahan-about .info-card,body.isfahan-about .documentation-card,body.isfahan-about .support-card {
+  background-color: var(--isfahan-panel); border-color: var(--isfahan-edge); box-shadow: var(--isfahan-shadow);
+}
+body.isfahan-about .hero-card::after {
+  border-color: transparent; background: var(--isfahan-right) right bottom / contain no-repeat; opacity: .20;
+}
+body.isfahan-guide .guide-topic[open] { border-color: var(--isfahan-gold); }
+body.isfahan-guide footer { background-color: var(--isfahan-ink); color: var(--isfahan-ivory); }
+body.isfahan-offline .message-container { background-color: var(--isfahan-panel); color: var(--isfahan-ink); box-shadow: var(--isfahan-shadow); }
+body.isfahan-offline .retry-button { color: var(--isfahan-ink); background: var(--isfahan-ivory); box-shadow: inset 0 0 0 1px var(--isfahan-edge); }
+body.isfahan-offline .retry-button:hover { background: var(--isfahan-ink); color: var(--isfahan-ivory); }
+body.isfahan-offline footer { color: #5b5144; }
+/* Reference pages share the same paper, border and link treatment. */
+body > .wrap {
+  background-color: rgba(255,250,240,.88);
+  background-image: var(--isfahan-left),var(--isfahan-right);
+  background-repeat: no-repeat; background-size: 62px auto;
+  background-position: left top,right top;
+  box-shadow: var(--isfahan-shadow);
+}
+body > .wrap h1,body > .wrap h2 { color: var(--isfahan-ink); }
+body > .wrap a { color: var(--isfahan-blue); }
+body > .wrap th { background-color: #f3e7d0; }
+body > .wrap footer { border-top-color: var(--isfahan-edge); }
+@media (max-width: 480px) {
+  body.isfahan-scales main { background-size: 42px auto; background-position: left top,right top; }
+  body > .wrap { background-size: 42px auto; }
+}
+@media (forced-colors: active) {
+  body,body.isfahan-scales main,body.isfahan-tuner,body > .wrap,body > .bottom-nav,
+  body.isfahan-scales > header,body.isfahan-guide > header,body.isfahan-about > header.about-header { background-image: none; }
+}

@@ -1,7 +1,7 @@
 /* Persian Music Scales PWA service worker — iOS playback + on-demand example audio v5.5 */
 "use strict";
 
-const CACHE_VERSION = "v47-keyboard-scroll-restore";
+const CACHE_VERSION = "v48-isfahan-blue";
 const CACHE_NAME = `persian-music-scales-${CACHE_VERSION}`;
 
 /* These files are required for the main application and analyzer shell. */
@@ -10,6 +10,12 @@ const CORE_FILES = [
   "./index.html",
   "./manifest.json",
   "./csss/indexstyle.css",
+  "./csss/isfahan-blue.css",
+  "./assets/theme/isfahan-tile.svg",
+  "./assets/theme/isfahan-arch.svg",
+  "./assets/theme/isfahan-spray-left.svg",
+  "./assets/theme/isfahan-spray-right.svg",
+  "./assets/theme/isfahan-edge.svg",
   "./csss/bottom-nav.css",
   "./csss/scales-header.css",
   "./csss/audio-analyzer.css",

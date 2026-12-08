@@ -1,6 +1,6 @@
-/* Isfahan Blue — decorative shell only. The musical circles, labels,
-   interval swatches, recognition metrics, tuner meter and layout are excluded.
-   All ornaments are local, original SVG artwork; no external fonts or images. */
+/* Isfahan Blue — decorative shell and noninteractive monochrome circle linework.
+   Musical fills, labels, interval swatches, recognition metrics, tuner meter
+   and layout are unchanged. Local original SVGs; no external dependencies. */
 :root {
   --isfahan-paper: #faf4e5;
   --isfahan-ivory: #fffaf0;
@@ -135,4 +135,79 @@ body > .wrap footer { border-top-color: var(--isfahan-edge); }
 @media (forced-colors: active) {
   body,body.isfahan-scales main,body.isfahan-tuner,body > .wrap,body > .bottom-nav,
   body.isfahan-scales > header,body.isfahan-guide > header,body.isfahan-about > header.about-header { background-image: none; }
+}
+
+/* Refined Isfahan header: fine tilework borders and a central arabesque
+   flourish. Backgrounds only, so title, language menu and install controls
+   keep their exact dimensions and positions. */
+:root {
+  --isfahan-frieze: url("../assets/theme/isfahan-header-frieze.svg");
+  --isfahan-crest: url("../assets/theme/isfahan-header-crest.svg");
+}
+body.isfahan-scales > header,
+body.isfahan-guide > header,
+body.isfahan-about > header.about-header {
+  background-image: var(--isfahan-frieze), var(--isfahan-crest),
+    linear-gradient(90deg,rgba(233,214,177,.31),rgba(255,250,240,.98) 24%,rgba(255,250,240,.98) 76%,rgba(233,214,177,.31)), var(--isfahan-tile);
+  background-repeat: repeat-x,no-repeat,no-repeat,repeat;
+  background-position: left bottom,center top,center,center;
+  background-size: 105px 5px,min(300px,66%) 10px,100% 100%,96px 96px;
+  box-shadow: 0 3px 12px rgba(21,59,93,.13);
+}
+body.isfahan-tuner {
+  background-image: var(--isfahan-frieze),var(--isfahan-crest),var(--isfahan-left),var(--isfahan-right),var(--isfahan-tile);
+  background-position: left top,center top 5px,left 7px top 65px,right 7px top 65px,center top;
+  background-repeat: repeat-x,no-repeat,no-repeat,no-repeat,repeat;
+  background-size: 105px 5px,min(380px,85%) 22px,clamp(50px,11vw,120px) auto,clamp(50px,11vw,120px) auto,96px 96px;
+}
+/* Draw only stroke artwork over the unchanged sector backgrounds, beneath
+   existing radial dividers and note labels. Pseudo-elements survive scale
+   rebuilds and follow the existing inner-circle transform automatically.
+   No pointer events, dimensions or extra interactive nodes. */
+body.isfahan-scales #outerScale::before,
+body.isfahan-scales #diatonicScale::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  z-index: 0;
+  pointer-events: none;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+body.isfahan-scales #outerScale::before {
+  background-image: url("../assets/theme/isfahan-outer-eslimi.svg");
+}
+body.isfahan-scales #diatonicScale::before {
+  background-image: url("../assets/theme/isfahan-inner-eslimi.svg");
+}
+/* Harmonize the idle analyzer entry and decorative frame, not recording,
+   selected, scoring or pitch-indicator colors. */
+body.isfahan-scales .analysis-combo:not(.expanded):not(.recording) > .analysis-combo-toggle:not([aria-expanded="true"]) {
+  border-color: var(--isfahan-edge);
+  box-shadow: var(--isfahan-shadow);
+}
+body.isfahan-scales .analyzer-drawer-header {
+  background-image: var(--isfahan-frieze);
+  background-repeat: repeat-x;
+  background-position: left top;
+  background-size: 105px 4px;
+}
+body.isfahan-scales .scale-keyboard-dock {
+  background-image: linear-gradient(120deg,rgba(255,255,255,.25),transparent 65%);
+}
+body > .bottom-nav {
+  background-image: var(--isfahan-frieze);
+  background-size: 105px 4px;
+}
+@media (max-width: 480px) {
+  body.isfahan-scales > header,body.isfahan-guide > header,body.isfahan-about > header.about-header {
+    background-size: 90px 4px,min(230px,60%) 7px,100% 100%,96px 96px;
+  }
+}
+@media (forced-colors: active) {
+  body.isfahan-scales #outerScale::before,body.isfahan-scales #diatonicScale::before { content: none; }
+  body.isfahan-scales > header,body.isfahan-guide > header,body.isfahan-about > header.about-header,
+  body.isfahan-tuner,body.isfahan-scales .analyzer-drawer-header,body.isfahan-scales .scale-keyboard-dock,body > .bottom-nav { background-image: none; }
 }

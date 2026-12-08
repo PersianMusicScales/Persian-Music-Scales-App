@@ -4,7 +4,7 @@ test("Isfahan theme loads locally on every app surface", async ({page}) => {
     await page.goto(path+"?lang=en",{waitUntil:"domcontentloaded"});
     await expect.poll(()=>page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue("--isfahan-blue").trim())).toBe("#165681");
     expect(await page.evaluate(()=>getComputedStyle(document.body).backgroundImage)).toContain("isfahan-");
-    for (const asset of ["isfahan-tile.svg","isfahan-arch.svg","isfahan-spray-left.svg","isfahan-spray-right.svg","isfahan-edge.svg"]) {
+    for (const asset of ["isfahan-tile.svg","isfahan-arch.svg","isfahan-spray-left.svg","isfahan-spray-right.svg","isfahan-edge.svg","isfahan-header-frieze.svg","isfahan-header-crest.svg","isfahan-outer-eslimi.svg","isfahan-inner-eslimi.svg"]) {
       const result = await page.request.get("/assets/theme/"+asset);
       expect(result.ok()).toBe(true);
     }
@@ -71,4 +71,41 @@ test("capture the actual Isfahan interface for visual review", async ({page},tes
   await capture("09-persian");
   await page.goto("/reference/index.html?lang=en",{waitUntil:"domcontentloaded"});
   await capture("10-reference");
+});
+
+test("eslimi is purely decorative and survives transposition and scale selection", async ({page})=>{
+  await page.goto("/index.html?lang=en",{waitUntil:"domcontentloaded"});
+  const circle=page.locator("#circleContainer");
+  const inspect=()=>page.evaluate(()=>{
+    const inner=document.getElementById("diatonicScale"),outer=document.getElementById("outerScale");
+    const decor=el=>{const s=getComputedStyle(el,"::before");return {image:s.backgroundImage,pointer:s.pointerEvents,z:s.zIndex};};
+    const labels=Array.from(outer.querySelectorAll(".dynamic-label"),el=>({text:el.textContent,bg:getComputedStyle(el).backgroundColor}));
+    return {inner:decor(inner),outer:decor(outer),fill:getComputedStyle(outer).backgroundImage,rotation:getComputedStyle(inner).transform,labels};
+  });
+  const a=await inspect();
+  expect(a.inner.image).toContain("isfahan-inner-eslimi.svg");
+  expect(a.outer.image).toContain("isfahan-outer-eslimi.svg");
+  expect(a.inner.pointer).toBe("none");
+  expect(a.outer.pointer).toBe("none");
+  expect(a.inner.z).toBe("0");
+  expect(a.outer.z).toBe("0");
+  const box=await circle.boundingBox();
+  await circle.click({position:{x:box.width*.72,y:box.height*.52}});
+  const b=await inspect();
+  expect(b.rotation).not.toBe(a.rotation);
+  expect(b.fill).toBe(a.fill);
+  expect(b.inner).toEqual(a.inner);
+  expect(b.outer).toEqual(a.outer);
+  await page.locator("#scaleSelector").selectOption("mahur");
+  const c=await inspect();
+  expect(c.fill).not.toBe(a.fill);
+  expect(c.outer).toEqual(a.outer);
+  expect(c.inner).toEqual(a.inner);
+  await page.evaluate(()=>{ document.querySelector('link[href*="isfahan-blue.css"]').disabled=true; });
+  const original=await inspect();
+  expect(c.fill).toBe(original.fill);
+  expect(c.rotation).toBe(original.rotation);
+  expect(c.labels).toEqual(original.labels);
+  expect(original.outer.image).toBe("none");
+  expect(original.inner.image).toBe("none");
 });

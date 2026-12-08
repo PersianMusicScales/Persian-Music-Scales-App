@@ -71,6 +71,18 @@ test("Play Scale schedules the same piano voice on all fifteen exact pitches", a
   await expect.poll(() => page.evaluate(() => window.scaleVoiceCalls.length)).toBe(16);
   const played = await page.evaluate(() => window.scaleVoiceCalls[15]);
   expect(played.hz).toBeCloseTo(calls[1].hz, 7);
+  const panel = page.locator("#scaleKeyboardDialog");
+  await panel.getByRole("button", {name:"2 octaves",exact:true}).click();
+  await panel.locator(".scale-piano-key").last().click();
+  await expect.poll(() => page.evaluate(() => window.scaleVoiceCalls.length)).toBe(17);
+  const upper = await page.evaluate(() => window.scaleVoiceCalls[16]);
+  expect(upper.piano).toBe(true);
+  expect(upper.hz).toBeCloseTo(calls[0].hz * 4, 7);
+  await panel.locator("#scaleKeyboardClose").click();
+  await page.locator("#playScale").click();
+  await expect.poll(() => page.evaluate(() => window.scaleVoiceCalls.length)).toBe(32);
+  const next = await page.evaluate(() => window.scaleVoiceCalls.slice(17));
+  expect(next.map(v=>v.hz)).toEqual(calls.map(v=>v.hz));
 });
 
 test("compact launcher is anchored above notation and keyboard expands to exactly two octaves", async ({ page }) => {
@@ -79,6 +91,7 @@ test("compact launcher is anchored above notation and keyboard expands to exactl
   const notation = page.locator("#keySignatureButton");
   await expect(page.locator("#keySignatureWidget > #scaleKeyboardButton")).toHaveCount(1);
   const a = await launch.boundingBox(), b = await notation.boundingBox();
+  await expect(launch.locator(".scale-keyboard-badge")).toHaveCSS("width","34px");
   expect(a.width).toBe(44);
   expect(a.y + a.height).toBeLessThanOrEqual(b.y + 4);
   expect(a.x + a.width / 2).toBeCloseTo(b.x + b.width / 2, 0);
@@ -108,4 +121,11 @@ test("compact launcher is anchored above notation and keyboard expands to exactl
   await page.keyboard.press("Escape");
   await expect(panel).not.toBeVisible();
   await expect(launch).toBeFocused();
+});
+
+
+test("keyboard launcher respects reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/index.html?lang=en", { waitUntil: "domcontentloaded" });
+  await expect(page.locator(".scale-keyboard-badge")).toHaveCSS("animation-name", "none");
 });

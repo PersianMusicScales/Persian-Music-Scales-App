@@ -1,4 +1,4 @@
-/* Isfahan vector artwork candidate; decorative layer only. */
+/* Isfahan illuminated katibeh; decorative layer only. */
 :root {
   --isfahan-paper: #faf3e6;
   --isfahan-ivory: #fffaf0;
@@ -9,9 +9,9 @@
   --isfahan-panel: #fffbf2;
   --isfahan-shadow: inset 0 1px 0 #fff, 0 2px 3px #674a2d18, 0 4px 12px #674a2d12;
   --isfahan-tile: url("../assets/theme/isfahan-paper.webp");
-  --isfahan-katibeh: url("../assets/theme/isfahan-katibeh.svg");
-  --isfahan-wing: url("../assets/theme/isfahan-katibeh-wing.svg");
-  --isfahan-arabesque: url("../assets/theme/isfahan-arabesque.svg");
+  --isfahan-katibeh: url("../assets/theme/isfahan-katibeh-fine.svg");
+  --isfahan-wing: url("../assets/theme/isfahan-katibeh-wing-fine.svg");
+  --isfahan-arabesque: url("../assets/theme/isfahan-arabesque-fine.svg");
   --isfahan-crown: url("../assets/theme/isfahan-crown-wide-v2.svg");
   --isfahan-spray: url("../assets/theme/isfahan-spray-v2.svg");
   --isfahan-spray-right: url("../assets/theme/isfahan-spray-right-v2.svg");
@@ -20,8 +20,8 @@
 }
 html { background-color: var(--isfahan-paper); }
 body {
-  background: radial-gradient(ellipse at 50% 35%, #fff8edf2 0%, #fff8edc9 37%, #faf1df36 76%, #f5e7cc25 100%),
-    var(--isfahan-arabesque) center top / 300px 300px repeat,
+  background: radial-gradient(ellipse at 50% 35%, #fff8edf5 0%, #fff8eddb 37%, #faf1df40 76%, #f5e7cc25 100%),
+    var(--isfahan-arabesque) center top / 260px 260px repeat,
     var(--paper-wash), var(--isfahan-tile) center top / 94px 92px repeat;
   background-color: var(--isfahan-paper);
 }
@@ -213,7 +213,7 @@ body.isfahan-about .hero-card h1 { font-family: Georgia, "Times New Roman", seri
   :root {
     --isfahan-crown: url("../assets/theme/isfahan-crown-v2.svg");
     --isfahan-footer: url("../assets/theme/isfahan-footer-v2.svg");
-    --isfahan-katibeh: url("../assets/theme/isfahan-katibeh-mobile.svg");
+    --isfahan-katibeh: url("../assets/theme/isfahan-katibeh-mobile-fine.svg");
   }
   body:is(.isfahan-scales,.isfahan-guide,.isfahan-about) > header {
     --isfahan-header-art-height: 78px;

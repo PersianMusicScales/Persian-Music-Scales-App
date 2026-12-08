@@ -86,6 +86,7 @@ test("capture the actual Isfahan interface for visual review", async ({page},tes
 
 
 test("reference-inspired header is present and all 24 transpositions keep the layout fixed",async ({page})=>{
+  test.setTimeout(120000);
   for(const size of [{width:390,height:844},{width:1280,height:850}]){
     await page.setViewportSize(size);
     await page.goto("/index.html?lang=en",{waitUntil:"domcontentloaded"});

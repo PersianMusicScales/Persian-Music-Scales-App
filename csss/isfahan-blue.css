@@ -153,7 +153,7 @@ body.isfahan-about > header.about-header {
   background-image: var(--isfahan-arch-v2),linear-gradient(var(--isfahan-gold),var(--isfahan-gold)),var(--isfahan-tile);
   background-repeat: no-repeat,no-repeat,repeat;
   background-position: center top,center bottom,center;
-  background-size: min(460px,100%) 36px,100% 1px,96px 96px;
+  background-size: min(640px,100%) 36px,100% 1px,96px 96px;
   background-color: var(--isfahan-ivory);
   box-shadow: 0 3px 12px rgba(21,59,93,.13);
 }
@@ -219,4 +219,15 @@ body > .wrap {
 @media (forced-colors: active) {
   body.isfahan-scales > header,body.isfahan-guide > header,body.isfahan-about > header.about-header,
   body.isfahan-scales main,body.isfahan-tuner,body.isfahan-scales .analyzer-drawer-header,body > .bottom-nav,body > .wrap { background-image: none; }
+}
+
+/* Align the title beneath its crest while retaining the existing install
+   invitation and the language selector as normal, accessible controls. */
+body.isfahan-scales > header h1,
+body.isfahan-guide > header h1,
+body.isfahan-about > header h1 { flex: 1 1 auto; min-width: 0; text-align: center; }
+body.isfahan-scales > header:has(.desktop-install-notice:not([hidden])) h1 { text-align: start; }
+@media (max-width:700px) {
+  body.isfahan-scales > header h1 { text-align:center; }
+  body.isfahan-scales > header:has(.desktop-install-notice:not([hidden])) h1 { text-align:center; }
 }

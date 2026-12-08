@@ -1,7 +1,7 @@
 name: Capture Isfahan publication assets (design branch only)
 on:
-  push:
-    branches: [design/isfahan-assets-guide-search]
+  # Publication captures are intentional; unrelated CI changes must not
+  # regenerate images or create new bot commits requiring fresh approval.
   workflow_dispatch:
 permissions:
   contents: read

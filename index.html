@@ -661,10 +661,11 @@
               <h4 id="bestMatchName" class="best-match-name"></h4>
               <p id="bestMatchSubtitle" class="best-match-subtitle"></p>
             </div>
-            <div id="confidenceRing" class="confidence-ring" aria-label="Match confidence">
+            <div id="confidenceRing" class="confidence-ring" aria-label="Match score" aria-describedby="matchScoreHelp">
               <span id="confidenceText">0%</span>
             </div>
           </div>
+          <p id="matchScoreHelp" class="analyzer-help" data-analyzer-text="matchScoreHelp">Match percentage: a relative fit score for the detected pitches, tonic and phrase evidence. It is not a calibrated probability.</p>
           <div class="analyzer-card-heading" style="margin-top: 13px; margin-bottom: 5px;">
             <h3 data-analyzer-text="alternatives">Candidate interpretations</h3>
             <span data-analyzer-text="candidateHint">Select one to apply it to the circle</span>
@@ -711,6 +712,7 @@
             <strong id="v4Result"></strong>
             <p id="v4Explanation"></p>
           </div>
+          <p class="analyzer-help" data-analyzer-text="v4RelationHelp">V4 compares eligible passages with a separate mode model. It can suggest a different mode; the circle shows the selected scale and tonic. Supported Natural Minor evidence can also guide automatic selection.</p>
           <details id="v4Details" hidden>
             <summary id="v4DetailsLabel">Opening and passage results</summary>
             <dl id="v4Passages"></dl>

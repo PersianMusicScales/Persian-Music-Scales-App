@@ -1,4 +1,4 @@
-/* Painted ornaments sampled from the Isfahan Blue design board. */
+/* Isfahan vector artwork candidate; decorative layer only. */
 :root {
   --isfahan-paper: #faf3e6;
   --isfahan-ivory: #fffaf0;
@@ -9,10 +9,10 @@
   --isfahan-panel: #fffbf2;
   --isfahan-shadow: inset 0 1px 0 #fff, 0 2px 3px #674a2d18, 0 4px 12px #674a2d12;
   --isfahan-tile: url("../assets/theme/isfahan-paper.webp");
-  --isfahan-crown: url("../assets/theme/isfahan-crown-wide.webp");
-  --isfahan-spray: url("../assets/theme/isfahan-spray.webp");
-  --isfahan-spray-right: url("../assets/theme/isfahan-spray-right.webp");
-  --isfahan-footer: url("../assets/theme/isfahan-footer-wide.webp");
+  --isfahan-crown: url("../assets/theme/isfahan-crown-wide-v2.svg");
+  --isfahan-spray: url("../assets/theme/isfahan-spray-v2.svg");
+  --isfahan-spray-right: url("../assets/theme/isfahan-spray-right-v2.svg");
+  --isfahan-footer: url("../assets/theme/isfahan-footer-wide-v2.svg");
   --paper-wash: linear-gradient(90deg, #f8ecd5aa, #fff8edf2 34%, #fff8edf2 66%, #f8ecd5aa);
 }
 html { background-color: var(--isfahan-paper); }
@@ -53,7 +53,7 @@ body.isfahan-scales main {
   --spray-width: clamp(60px, 18.5vw, 118px);
   --bud-width: clamp(40px, 12vw, 64px);
   background-image: var(--isfahan-spray), var(--isfahan-spray-right),
-    url("../assets/theme/isfahan-bud.webp"), url("../assets/theme/isfahan-bud-right.webp");
+    url("../assets/theme/isfahan-bud-v2.svg"), url("../assets/theme/isfahan-bud-right-v2.svg");
   background-position: left var(--frame-edge) top, right var(--frame-edge) top,
     left var(--frame-edge) top calc(var(--outer-scale-size) - var(--bud-width) * 1.8),
     right var(--frame-edge) top calc(var(--outer-scale-size) - var(--bud-width) * 1.8);
@@ -169,8 +169,8 @@ body.isfahan-about .hero-card h1 { font-family: Georgia, "Times New Roman", seri
 }
 @media (max-width: 700px) {
   :root {
-    --isfahan-crown: url("../assets/theme/isfahan-crown.webp");
-    --isfahan-footer: url("../assets/theme/isfahan-footer.webp");
+    --isfahan-crown: url("../assets/theme/isfahan-crown-v2.svg");
+    --isfahan-footer: url("../assets/theme/isfahan-footer-v2.svg");
   }
   body:is(.isfahan-scales,.isfahan-guide,.isfahan-about) > header {
     padding: 53px 8% 12px;

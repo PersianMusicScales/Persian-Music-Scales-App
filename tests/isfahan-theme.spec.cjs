@@ -4,7 +4,7 @@ test("Isfahan theme loads locally on every app surface", async ({page}) => {
     await page.goto(path+"?lang=en",{waitUntil:"domcontentloaded"});
     await expect.poll(()=>page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue("--isfahan-blue").trim())).toBe("#0d4c8c");
     expect(await page.evaluate(()=>getComputedStyle(document.body).backgroundImage)).toContain("isfahan-");
-    for (const asset of ["isfahan-bud-right.webp", "isfahan-bud.webp", "isfahan-crown-wide.webp", "isfahan-crown.webp", "isfahan-footer.webp", "isfahan-footer-wide.webp", "isfahan-paper.webp", "isfahan-spray-right.webp", "isfahan-spray.webp"]) {
+    for (const asset of ["isfahan-bud-right-v2.svg", "isfahan-bud-v2.svg", "isfahan-crown-wide-v2.svg", "isfahan-crown-v2.svg", "isfahan-footer-v2.svg", "isfahan-footer-wide-v2.svg", "isfahan-paper.webp", "isfahan-spray-right-v2.svg", "isfahan-spray-v2.svg"]) {
       const result = await page.request.get("/assets/theme/"+asset);
       expect(result.ok()).toBe(true);
     }
@@ -107,7 +107,7 @@ test("reference-inspired header is present and all 24 transpositions keep the la
         for(const s of Object.keys(first)) for(let j=0;j<4;j++) expect(Math.abs(now[s][j]-first[s][j]),s+" rotation "+n).toBeLessThanOrEqual(1);
       }
       expect(names.size).toBeGreaterThan(10);
-      await expect(page.locator("body > header")).toHaveCSS("background-image",/isfahan-crown(?:-wide)?\.webp/);
+      await expect(page.locator("body > header")).toHaveCSS("background-image",/isfahan-crown(?:-wide)?-v2\.svg/);
       expect(await page.locator("#outerScale").evaluate(el=>getComputedStyle(el,"::before").backgroundImage)).toBe("none");
       expect(await page.locator("#diatonicScale").evaluate(el=>getComputedStyle(el,"::before").backgroundImage)).toBe("none");
     }
@@ -121,14 +121,47 @@ test("full crown artwork is not a repeating ribbon and does not intercept intera
     const s = getComputedStyle(el);
     return {image:s.backgroundImage,size:s.backgroundSize,repeat:s.backgroundRepeat,height:el.getBoundingClientRect().height};
   });
-  expect(values.image).toMatch(/isfahan-crown(?:-wide)?\.webp/);
+  expect(values.image).toMatch(/isfahan-crown(?:-wide)?-v2\.svg/);
   expect(values.repeat.split(",")[0].trim()).toBe("no-repeat");
   expect(values.size.split(",")[0]).toContain("100%");
   expect(values.height).toBeGreaterThan(50);
-  await expect(page.locator("main")).toHaveCSS("background-image",/isfahan-spray.webp/);
+  await expect(page.locator("main")).toHaveCSS("background-image",/isfahan-spray-v2\.svg/);
   const footer=await page.locator("main").evaluate(el=>{
     const s=getComputedStyle(el,"::after");return {image:s.backgroundImage,pointer:s.pointerEvents};
   });
-  expect(footer.image).toMatch(/isfahan-footer(?:-wide)?\.webp/);
+  expect(footer.image).toMatch(/isfahan-footer(?:-wide)?-v2\.svg/);
   expect(footer.pointer).toBe("none");
+});
+
+test("capture matched baseline and candidate at requested display sizes", async ({browser}, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop-chromium", "dedicated comparison capture");
+  test.setTimeout(180000);
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const baseline = fs.readFileSync(path.join(__dirname, "fixtures", "isfahan-blue-baseline.css"), "utf8");
+  const dir = path.join(__dirname, "..", "isfahan-review", "matched-comparison");
+  fs.mkdirSync(dir,{recursive:true});
+  for (const [name,width,height,dpr] of [["desktop",1440,960,1],["phone",390,844,1],["phone-3x",390,844,3],["narrow",320,844,1],["wide",1920,1080,1]]) {
+    for (const lang of ["en","fa"]) {
+      let beforeGeometry;
+      for (const variant of ["before","after"]) {
+        const context=await browser.newContext({baseURL:"http://127.0.0.1:4173",viewport:{width,height},deviceScaleFactor:dpr,serviceWorkers:"block",isMobile:width<=390,hasTouch:width<=390});
+        try {
+          const page=await context.newPage();
+          if(variant==="before") await page.route("**/csss/isfahan-blue.css", route=>route.fulfill({contentType:"text/css",body:baseline}));
+          await page.goto("/index.html?lang="+lang,{waitUntil:"domcontentloaded"});
+          await expect(page.locator("#circleContainer .dynamic-label").first()).toBeVisible();
+          await expect(page.locator("html")).toHaveAttribute("lang",lang);
+          await page.evaluate(async()=>{await document.fonts.ready;window.scrollTo(0,0);await Promise.all([...document.querySelectorAll("header, main")].flatMap(el=>[getComputedStyle(el).backgroundImage,getComputedStyle(el,"::after").backgroundImage]).flatMap(value=>[...value.matchAll(/url\(["']?([^"')]+)["']?\)/g)].map(match=>new Promise((resolve,reject)=>{const i=new Image();i.onload=resolve;i.onerror=reject;i.src=match[1]}))));});
+          const geometry=await page.evaluate(()=>Object.fromEntries(["#circleContainer",".scale-controls",".scale-reference-row",".play-button-container",".bottom-nav"].map(s=>{const r=document.querySelector(s).getBoundingClientRect();return [s,[r.x,r.y,r.width,r.height]]})));
+          if(variant==="before")beforeGeometry=geometry;
+          else for(const [selector,values] of Object.entries(geometry))values.forEach((value,i)=>expect(Math.abs(value-beforeGeometry[selector][i]),selector).toBeLessThanOrEqual(1));
+          const prefix=path.join(dir,name+"-"+lang+"-"+variant);
+          await page.screenshot({path:prefix+".png",animations:"disabled",scale:"device"});
+          if(dpr===3)await page.screenshot({path:prefix+"-css-size.png",animations:"disabled",scale:"css"});
+          await page.locator("body > header").screenshot({path:prefix+"-crown.png",animations:"disabled",scale:"device"});
+        } finally {await context.close();}
+      }
+    }
+  }
 });

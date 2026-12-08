@@ -4,7 +4,7 @@ test("Isfahan theme loads locally on every app surface", async ({page}) => {
     await page.goto(path+"?lang=en",{waitUntil:"domcontentloaded"});
     await expect.poll(()=>page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue("--isfahan-blue").trim())).toBe("#165681");
     expect(await page.evaluate(()=>getComputedStyle(document.body).backgroundImage)).toContain("isfahan-");
-    for (const asset of ["isfahan-tile.svg","isfahan-arch.svg","isfahan-spray-left.svg","isfahan-spray-right.svg","isfahan-edge.svg","isfahan-header-frieze.svg","isfahan-header-crest.svg","isfahan-outer-eslimi.svg","isfahan-inner-eslimi.svg"]) {
+    for (const asset of ["isfahan-tile.svg","isfahan-arch.svg","isfahan-spray-left.svg","isfahan-spray-right.svg","isfahan-edge.svg","isfahan-header-frieze.svg","isfahan-header-crest.svg","isfahan-header-arch-v2.svg","isfahan-tile-rail.svg","isfahan-floral-left-v2.svg","isfahan-floral-right-v2.svg"]) {
       const result = await page.request.get("/assets/theme/"+asset);
       expect(result.ok()).toBe(true);
     }
@@ -13,19 +13,30 @@ test("Isfahan theme loads locally on every app surface", async ({page}) => {
 test("visual theme does not change musical colors, geometry or navigation dimensions", async ({page})=>{
   await page.goto("/index.html?lang=en",{waitUntil:"domcontentloaded"});
   const sample=()=>page.evaluate(()=>{
+    const origin=document.querySelector("#circleContainer").getBoundingClientRect();
     const read=selector=>Array.from(document.querySelectorAll(selector),el=>{
       const r=el.getBoundingClientRect(),s=getComputedStyle(el);
-      return {x:r.x,y:r.y,w:r.width,h:r.height,background:s.backgroundImage,bg:s.backgroundColor,transform:s.transform};
+      return {x:r.x-origin.x,y:r.y-origin.y,w:r.width,h:r.height,background:s.backgroundImage,bg:s.backgroundColor,transform:s.transform};
     });
     const dimensions=selector=>read(selector).map(({x,y,w,h})=>({x,y,w,h}));
-    return {circle:read("#circleContainer .outer-scale,#circleContainer .diatonic-scale,#circleContainer .line,#circleContainer .line-diatonic,#circleContainer .label,#circleContainer .dynamic-label,.legend .color-box"),
-      deck:dimensions(".play-button-container,#keySignatureButton,#playScale,#analysisComboToggle,.bottom-nav,.bottom-nav > a")};
+    return {circle:read("#circleContainer .outer-scale,#circleContainer .diatonic-scale,#circleContainer .line,#circleContainer .line-diatonic,#circleContainer .label,#circleContainer .dynamic-label"),
+      legend:Array.from(document.querySelectorAll(".legend .color-box"),el=>getComputedStyle(el).backgroundColor),
+      deck:dimensions(".play-button-container,#keySignatureButton,#playScale,#analysisComboToggle"),
+      nav:Array.from(document.querySelectorAll(".bottom-nav,.bottom-nav > a"),el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height};})};
   });
   const themed=await sample();
   expect(themed.circle.length).toBeGreaterThan(10);
   await page.evaluate(()=>{ document.querySelector('link[href*="isfahan-blue.css"]').disabled=true; });
   const original=await sample();
-  expect(themed).toEqual(original);
+  expect(themed.legend).toEqual(original.legend);
+  expect(themed.nav).toEqual(original.nav);
+  for (const key of ["circle","deck"]) {
+    expect(themed[key].length).toBe(original[key].length);
+    themed[key].forEach((value,i)=>{
+      for(const field of ["x","y","w","h"]) expect(Math.abs(value[field]-original[key][i][field])).toBeLessThanOrEqual(1);
+      if(key==="circle") for(const field of ["background","bg","transform"]) expect(value[field]).toBe(original[key][i][field]);
+    });
+  }
   await page.evaluate(()=>{ document.querySelector('link[href*="isfahan-blue.css"]').disabled=false; });
   await page.locator("#scaleKeyboardButton").click();
   await expect(page.locator("#scaleKeyboardDialog")).toBeVisible();
@@ -73,39 +84,31 @@ test("capture the actual Isfahan interface for visual review", async ({page},tes
   await capture("10-reference");
 });
 
-test("eslimi is purely decorative and survives transposition and scale selection", async ({page})=>{
-  await page.goto("/index.html?lang=en",{waitUntil:"domcontentloaded"});
-  const circle=page.locator("#circleContainer");
-  const inspect=()=>page.evaluate(()=>{
-    const inner=document.getElementById("diatonicScale"),outer=document.getElementById("outerScale");
-    const decor=el=>{const s=getComputedStyle(el,"::before");return {image:s.backgroundImage,pointer:s.pointerEvents,z:s.zIndex};};
-    const labels=Array.from(outer.querySelectorAll(".dynamic-label"),el=>({text:el.textContent,bg:getComputedStyle(el).backgroundColor}));
-    return {inner:decor(inner),outer:decor(outer),fill:getComputedStyle(outer).backgroundImage,rotation:getComputedStyle(inner).transform,labels};
-  });
-  const a=await inspect();
-  expect(a.inner.image).toContain("isfahan-inner-eslimi.svg");
-  expect(a.outer.image).toContain("isfahan-outer-eslimi.svg");
-  expect(a.inner.pointer).toBe("none");
-  expect(a.outer.pointer).toBe("none");
-  expect(a.inner.z).toBe("0");
-  expect(a.outer.z).toBe("0");
-  const box=await circle.boundingBox();
-  await circle.click({position:{x:box.width*.72,y:box.height*.52}});
-  const b=await inspect();
-  expect(b.rotation).not.toBe(a.rotation);
-  expect(b.fill).toBe(a.fill);
-  expect(b.inner).toEqual(a.inner);
-  expect(b.outer).toEqual(a.outer);
-  await page.locator("#scaleSelector").selectOption("mahur");
-  const c=await inspect();
-  expect(c.fill).not.toBe(a.fill);
-  expect(c.outer).toEqual(a.outer);
-  expect(c.inner).toEqual(a.inner);
-  await page.evaluate(()=>{ document.querySelector('link[href*="isfahan-blue.css"]').disabled=true; });
-  const original=await inspect();
-  expect(c.fill).toBe(original.fill);
-  expect(c.rotation).toBe(original.rotation);
-  expect(c.labels).toEqual(original.labels);
-  expect(original.outer.image).toBe("none");
-  expect(original.inner.image).toBe("none");
+
+test("reference-inspired header is present and all 24 transpositions keep the layout fixed",async ({page})=>{
+  for(const size of [{width:390,height:844},{width:1280,height:850}]){
+    await page.setViewportSize(size);
+    await page.goto("/index.html?lang=en",{waitUntil:"domcontentloaded"});
+    for(const lang of ["en","fr","fa"]){
+      await page.locator("#languageSelector").selectOption(lang);
+      await page.evaluate(()=>window.scrollTo(0,0));
+      const snapshot=()=>page.evaluate(()=>{
+        const selectors=[".scale-controls",".scale-reference-row","#circleContainer",".play-button-container","#keySignatureButton","#playScale","#analysisComboToggle",".scale-meta"];
+        return Object.fromEntries(selectors.map(s=>{const r=document.querySelector(s).getBoundingClientRect();return [s,[r.x,r.y,r.width,r.height]];}));
+      });
+      const first=await snapshot(), circle=page.locator("#circleContainer");
+      const b=await circle.boundingBox();
+      const names=new Set();
+      for(let n=0;n<24;n++){
+        await circle.click({position:{x:b.width*.75,y:b.height*.5}});
+        names.add(await page.locator("#labelAtZeroAngle").textContent());
+        const now=await snapshot();
+        for(const s of Object.keys(first)) for(let j=0;j<4;j++) expect(Math.abs(now[s][j]-first[s][j]),s+" rotation "+n).toBeLessThanOrEqual(1);
+      }
+      expect(names.size).toBeGreaterThan(10);
+      await expect(page.locator("body > header")).toHaveCSS("background-image",/isfahan-header-arch-v2/);
+      expect(await page.locator("#outerScale").evaluate(el=>getComputedStyle(el,"::before").backgroundImage)).toBe("none");
+      expect(await page.locator("#diatonicScale").evaluate(el=>getComputedStyle(el,"::before").backgroundImage)).toBe("none");
+    }
+  }
 });

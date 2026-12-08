@@ -1,7 +1,7 @@
 /* Persian Music Scales PWA service worker — iOS playback + on-demand example audio v5.5 */
 "use strict";
 
-const CACHE_VERSION = "v57-isfahan-native-select";
+const CACHE_VERSION = "v60-isfahan-preview-layout";
 const CACHE_NAME = `persian-music-scales-${CACHE_VERSION}`;
 
 /* These files are required for the main application and analyzer shell. */
@@ -22,6 +22,15 @@ const CORE_FILES = [
   "./assets/theme/isfahan-katibeh-wing-fine.svg",
   "./assets/theme/isfahan-arabesque-fine.svg",
   "./assets/theme/isfahan-paper.webp",
+  "./assets/images/diatonic-circle.png",
+  "./assets/images/persian-scale.png",
+  "./assets/images/example.png",
+  "./assets/images/example-fa.png",
+  "./assets/images/persian-scale-fa.png",
+  "./assets/images/diatonic-circle-fa.png",
+  "./assets/images/example-fr.png",
+  "./assets/images/persian-scale-fr.png",
+  "./assets/images/diatonic-circle-fr.png",
   "./assets/theme/isfahan-spray-right-v2.svg",
   "./assets/theme/isfahan-spray-v2.svg",
   "./csss/bottom-nav.css",

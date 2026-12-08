@@ -1,0 +1,20 @@
+const { test, expect } = require("@playwright/test");
+test("drawer wraps Tab in both directions and returns focus on close", async ({ page }) => {
+  await page.goto("/index.html?lang=en", { waitUntil: "domcontentloaded" });
+  await page.locator("#analysisComboToggle").click();
+  const launch = page.locator("#openAudioAnalyzer");
+  await launch.click();
+  const drawer = page.locator("#audioAnalyzerDrawer");
+  const close = page.locator("#closeAudioAnalyzer");
+  await expect(close).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  expect(await drawer.evaluate(el => el.contains(document.activeElement))).toBe(true);
+  await page.keyboard.press("Tab");
+  await expect(close).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(drawer).toHaveAttribute("aria-hidden", "true");
+  await expect(launch).toBeFocused();
+  await launch.click();
+  await close.click();
+  await expect(page.locator("#analysisComboToggle")).toBeFocused();
+});

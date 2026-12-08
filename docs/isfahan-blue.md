@@ -27,3 +27,7 @@ Replaces the ribbon above the Scales, Guide and About title with a responsive Pe
 ### Fine illumination pass
 
 Retains the approved katibeh composition, outer silhouette, inner inscription opening, header geometry, responsive sizing, and approved desktop height budget. Adds continuous paired scrolling stems, Shah Abbasi-inspired palmettes, split Eslimi leaves, alternating small blossoms and layered turquoise/gold edging. The paper has additional low-contrast Khataei and secondary scroll details, while the central wash remains quiet. Original versions remain in the repository for visual comparison. No application JavaScript or layout stylesheet changes. The refined assets are separately named and precached; screenshot and interaction checks remain enabled.
+
+### Cross-browser regression follow-up
+
+Run 48079666498 recorded 147 passed, two flaky tests following Chromium headless-shell segmentation faults, and a reproducible WebKit header selector overlap. The native select now has explicit border-box width and a maximum of its grid track, with 44 CSS px on mobile. No artwork, header height, circle sizing, musical source, or existing regression assertions are removed or altered. CI Chromium projects use the full Chromium channel in headless mode rather than the crashing headless-shell executable; WebKit is unchanged. The selector assertion now includes viewport, language and measured rectangles on failure, plus viewport containment. A new complete CI run is required to verify these fixes.

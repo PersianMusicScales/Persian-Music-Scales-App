@@ -196,7 +196,9 @@ test("ornamental title clears crown and desktop workspace fits above navigation"
       expect(m.ink.left).toBeGreaterThanOrEqual(m.title.left+m.title.width*.065);
       expect(m.ink.right).toBeLessThanOrEqual(m.title.right-m.title.width*.065);
       expect(Math.abs((m.title.left+m.title.right)/2-(m.header.left+m.header.right)/2)).toBeLessThanOrEqual(2);
-      expect(m.selector.left>=m.title.right-1 || m.selector.right<=m.title.left+1).toBeTruthy();
+      expect(m.selector.left>=m.title.right-1 || m.selector.right<=m.title.left+1, `${width}x${height} ${lang}: selector ${JSON.stringify(m.selector)}, title ${JSON.stringify(m.title)}`).toBeTruthy();
+      expect(m.selector.left).toBeGreaterThanOrEqual(m.header.left-1);
+      expect(m.selector.right).toBeLessThanOrEqual(m.header.right+1);
       if(width>=769 && height>=760) {
         for(const key of ["deck","staff","analyzer","play","meta"]) expect(m[key].bottom,key+" "+width+"x"+height+" "+lang).toBeLessThanOrEqual(m.nav.top-6);
       } else if(width>=769) {

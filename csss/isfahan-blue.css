@@ -67,7 +67,12 @@ body:is(.isfahan-scales,.isfahan-guide,.isfahan-about) > header .language-select
   grid-row: 1;
   justify-self: end;
   align-self: center;
+  box-sizing: border-box;
+  width: 54px;
+  min-width: 0;
+  max-width: 100%;
   margin: 0;
+  padding-inline: 3px;
   z-index: 1;
 }
 body.isfahan-scales > header .desktop-install-notice {
@@ -227,6 +232,14 @@ body.isfahan-about .hero-card h1 { font-family: Georgia, "Times New Roman", seri
     padding: 0 9%;
     font-size: clamp(1rem, 4.65vw, 1.4rem);
     line-height: 1.12;
+  }
+  /* Native select intrinsic width differs in Safari/WebKit. The two
+     flanking tracks are 47px each; do not allow the select to spill inwards. */
+  body:is(.isfahan-scales,.isfahan-guide,.isfahan-about) > header .language-selector {
+    width: 44px;
+    min-width: 0;
+    max-width: 100%;
+    padding-inline: 2px;
   }
   body.isfahan-scales main::after { height: 51px; }
 }

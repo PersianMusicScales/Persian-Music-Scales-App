@@ -59,21 +59,21 @@
   "screenshots": [
     {
       "src": "assets/screenshots/screenshot-1.png",
-      "sizes": "585x1050",
+      "sizes": "780x1688",
       "type": "image/png",
       "form_factor": "narrow",
       "label": "Shur scale explorer"
     },
     {
       "src": "assets/screenshots/screenshot-2.png",
-      "sizes": "800x600",
+      "sizes": "1440x960",
       "type": "image/png",
       "form_factor": "wide",
       "label": "Chromatic tuner"
     },
     {
       "src": "assets/screenshots/screenshot-3.png",
-      "sizes": "1024x768",
+      "sizes": "1440x960",
       "type": "image/png",
       "form_factor": "wide",
       "label": "Track Scale Analyzer"

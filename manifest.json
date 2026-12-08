@@ -5,9 +5,9 @@
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#303130",
-  "theme_color": "#303130",
-  "description": "Explore and play various Persian music scales interactively.",
+  "background_color": "#faf3e6",
+  "theme_color": "#faf3e6",
+  "description": "Explore Persian musical scales, Dastgah, koron, sori and quarter tones. Play and transpose scales, analyze recordings and tune instruments.",
   "orientation": "portrait",
   "icons": [
     {
@@ -59,21 +59,21 @@
   "screenshots": [
     {
       "src": "assets/screenshots/screenshot-1.png",
-      "sizes": "585x1050",
+      "sizes": "780x1688",
       "type": "image/png",
       "form_factor": "narrow",
       "label": "Shur scale explorer"
     },
     {
       "src": "assets/screenshots/screenshot-2.png",
-      "sizes": "800x600",
+      "sizes": "1440x960",
       "type": "image/png",
       "form_factor": "wide",
       "label": "Chromatic tuner"
     },
     {
       "src": "assets/screenshots/screenshot-3.png",
-      "sizes": "1024x768",
+      "sizes": "1440x960",
       "type": "image/png",
       "form_factor": "wide",
       "label": "Track Scale Analyzer"

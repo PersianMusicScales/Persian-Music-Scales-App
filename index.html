@@ -10,19 +10,20 @@
   
   <!-- PWA Manifest and dedicated iOS Home Screen icon. Keep the existing artwork. -->
   <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="96x96" href="assets/icons/icon-96x96.png">
   <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192x192.png" />
   <link rel="apple-touch-icon" sizes="192x192" href="assets/icons/icon-192x192.png" />
   <meta name="apple-mobile-web-app-title" content="Music Scales" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="theme-color" content="#4B4E6D" />
+  <meta name="theme-color" content="#faf3e6" />
 
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
   <!-- Page Title -->
-  <title>Persian Music Scales – Dastgah, Microtones & Interactive Scale Analyzer</title>
+  <title>Persian Music Scales – Dastgah, Microtones &amp; Scale Analyzer</title>
 
-  <meta name="description" content="Interactive educational reference for Persian music scales and modal pitch structures. Explore Shur, Nava, Segah, Homayoun, Esfahan, Chahargah, Mahur / Rast Panjgah, koron, sori, microtonal intervals, transposition, tuning and browser-based melody analysis." />
+  <meta name="description" content="Explore Persian musical scales, Dastgah, koron, sori and quarter tones. Play and transpose scales, analyze recordings and tune instruments." />
   <meta name="author" content="Pouya Hosseini">
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
   <meta name="keywords" content="Persian music, Iranian music, Persian music theory, dastgah, avaz, Shur, Nava, Segah, Chahargah, Homayoun, Esfahan, Mahur, Rast Panjgah, koron, sori, microtonal music, Persian scales, pitch analysis" />
@@ -31,20 +32,20 @@
 
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Persian Music Scales" />
-  <meta property="og:title" content="Persian Music Scales – Interactive Persian Music Theory" />
-  <meta property="og:description" content="Explore Persian scales, dastgah-related pitch structures, koron, sori, microtonal intervals, transposition, tuning and melody analysis." />
+  <meta property="og:title" content="Persian Music Scales – Dastgah, Microtones &amp; Scale Analyzer" />
+  <meta property="og:description" content="Explore Persian musical scales, Dastgah, koron, sori and quarter tones. Play and transpose scales, analyze recordings and tune instruments." />
   <meta property="og:url" content="https://persianmusicscales.github.io/Persian-Music-Scales-App/" />
   <meta property="og:image" content="https://persianmusicscales.github.io/Persian-Music-Scales-App/assets/images/og-image.jpg" />
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Persian Music Scales" />
-  <meta name="twitter:description" content="Interactive Persian music scale, microtone, tuning and melody-analysis reference." />
+  <meta name="twitter:title" content="Persian Music Scales – Dastgah, Microtones &amp; Scale Analyzer" />
+  <meta name="twitter:description" content="Explore Persian musical scales, Dastgah, koron, sori and quarter tones. Play and transpose scales, analyze recordings and tune instruments." />
 
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "WebApplication",
-  "name": "Persian Music Scales App",
-  "alternateName": "Persian Music Scales",
+  "name": "Persian Music Scales",
+  "alternateName": "Persian Music Scales App",
   "url": "https://persianmusicscales.github.io/Persian-Music-Scales-App/",
   "description": "Interactive educational web application for exploring Persian music scales, dastgah-related pitch structures, microtonal intervals, koron, sori, transposition, tuning, predominant-melody extraction and candidate scale recognition.",
   "applicationCategory": "EducationalApplication",
@@ -92,7 +93,7 @@
 </script>
 
   <!-- Link to External CSS -->
-  <link rel="stylesheet" href="csss/indexstyle.css?v=20261208-stable-layout" />
+  <link rel="stylesheet" href="csss/indexstyle.css?v=20261208-preview-layout" />
   <link rel="stylesheet" href="csss/scale-keyboard.css?v=20261208-dock" />
   <link rel="stylesheet" href="csss/audio-analyzer.css?v=20261121-v4" />
   <link rel="stylesheet" href="csss/bottom-nav.css?v=20261111-unified" />
@@ -166,7 +167,52 @@
   </style>
 <meta name="twitter:image" content="https://persianmusicscales.github.io/Persian-Music-Scales-App/assets/images/og-image.jpg">
 <meta property="og:image:alt" content="Persian Music Scales App interactive application">
-  <link rel="stylesheet" href="csss/isfahan-blue.css?v=5" />
+  <link rel="stylesheet" href="csss/isfahan-blue.css?v=7" />
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://persianmusicscales.github.io/Persian-Music-Scales-App/#website",
+      "url": "https://persianmusicscales.github.io/Persian-Music-Scales-App/",
+      "name": "Persian Music Scales",
+      "alternateName": "Persian Music Scales App",
+      "inLanguage": [
+        "en",
+        "fr",
+        "fa"
+      ]
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://persianmusicscales.github.io/Persian-Music-Scales-App/#webpage",
+      "url": "https://persianmusicscales.github.io/Persian-Music-Scales-App/",
+      "name": "Persian Music Scales – Dastgah, Microtones & Scale Analyzer",
+      "description": "Explore Persian musical scales, Dastgah, koron, sori and quarter tones. Play and transpose scales, analyze recordings and tune instruments.",
+      "isPartOf": {
+        "@id": "https://persianmusicscales.github.io/Persian-Music-Scales-App/#website"
+      },
+      "mainEntity": {
+        "@id": "https://persianmusicscales.github.io/Persian-Music-Scales-App/#app"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://persianmusicscales.github.io/Persian-Music-Scales-App/#scale-preview"
+      }
+    },
+    {
+      "@type": "ImageObject",
+      "@id": "https://persianmusicscales.github.io/Persian-Music-Scales-App/#scale-preview",
+      "contentUrl": "https://persianmusicscales.github.io/Persian-Music-Scales-App/assets/images/persian-scale.png",
+      "url": "https://persianmusicscales.github.io/Persian-Music-Scales-App/assets/images/persian-scale.png",
+      "caption": "Shur scale diagram in the Persian Music Scales application",
+      "representativeOfPage": true
+    }
+  ]
+}
+</script>
 </head>
 <body class="isfahan-scales">
   <!-- Tap Overlay (visible on top but allows underlying interactions) -->
@@ -426,6 +472,10 @@
     <p>
       The numerical scale models describe pitch collections used by this application. They are not complete definitions of a dastgah or gusheh: modal identity can also depend on melodic hierarchy, finalis, shahed, characteristic phrases, variable tones, modulation, context and performance practice.
     </p>
+    <figure class="project-preview">
+      <img src="assets/images/persian-scale.png" width="290" height="290" alt="Shur scale diagram in Persian Music Scales" loading="lazy" decoding="async">
+      <figcaption>Shur scale model in the interactive explorer.</figcaption>
+    </figure>
     <nav class="project-reference-links" aria-label="Persian Music Scales reference">
       <a href="reference/">Reference</a>
       <a href="reference/methodology.html">Methodology</a>
@@ -461,7 +511,7 @@
       <button id="closeAudioAnalyzer" class="analyzer-icon-button" type="button" aria-label="Close analyzer">&times;</button>
     </div>
 
-    <div class="analyzer-scroll">
+    <div class="analyzer-scroll" data-nosnippet>
       <div id="analysisFailureNotice" class="analysis-failure-notice" role="alert" hidden>
         <strong id="analysisFailureTitle">No notes detected</strong>
         <p id="analysisFailureHelp">Try again with a clearer recording or place the iPhone closer to the instrument.</p>
@@ -698,7 +748,7 @@
 
           <div id="candidateComparison" class="candidate-comparison"></div>
 
-          <div class="manual-override">
+          <div class="manual-override" data-nosnippet>
             <div class="analyzer-card-heading">
               <h3 data-analyzer-text="manualOverride">Manual scale and tonic</h3>
             </div>

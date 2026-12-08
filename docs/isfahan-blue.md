@@ -31,3 +31,9 @@ Retains the approved katibeh composition, outer silhouette, inner inscription op
 ### Cross-browser regression follow-up
 
 Run 48079666498 recorded 147 passed, two flaky tests following Chromium headless-shell segmentation faults, and a reproducible WebKit header selector overlap. The native select now has explicit border-box width and a maximum of its grid track, with 44 CSS px on mobile. No artwork, header height, circle sizing, musical source, or existing regression assertions are removed or altered. CI Chromium projects use the full Chromium channel in headless mode rather than the crashing headless-shell executable; WebKit is unchanged. The selector assertion now includes viewport, language and measured rectangles on failure, plus viewport containment. A new complete CI run is required to verify these fixes.
+
+### Public asset and search presentation refresh
+
+Following merged PR #71, the Guide cards, reference notes, offline and tuner ornaments use the refined Isfahan visual family. The capture script produces actual Shur, tuner and analyzer installation screenshots, current desktop/mobile documentation images, and English/French/Persian Guide diagrams (including verified C-to-D transposition). The social card combines live application artwork with the original logo; the Shur diagram is the preferred page image. The PWA colors, browser theme colors, canonical Guide URL, titles, descriptions, original favicon links and social metadata are aligned. Hidden analyzer controls are excluded from Google snippets with `data-nosnippet`.
+
+Google may choose a different title, snippet or thumbnail. Independent site names and favicons are host-level rather than per project subdirectory; no domain migration or separate root site change is included. Once published, request recrawling through Search Console. Do not treat generated previews as published until the capture commit is present and the PR checks pass.

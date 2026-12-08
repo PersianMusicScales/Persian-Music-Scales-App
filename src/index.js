@@ -826,6 +826,13 @@ function updateReferenceIntroduction() {
   title.textContent = copy.title;
   if (paragraphs[0]) paragraphs[0].textContent = copy.first;
   if (paragraphs[1]) paragraphs[1].textContent = copy.second;
+  const preview = section.querySelector(".project-preview");
+  if (preview) {
+    const captions = { en: "Shur scale model in the interactive explorer.", fr: "Modèle de la gamme de Shur dans l’explorateur interactif.", fa: "مدل گام شور در نمایشگر تعاملی." };
+    const caption = captions[currentLanguage] || captions.en;
+    preview.querySelector("img").alt = caption;
+    preview.querySelector("figcaption").textContent = caption;
+  }
   anchors.forEach((anchor, index) => {
     anchor.textContent = copy.links[index];
     const url = new URL(anchor.getAttribute("href"), document.baseURI);
@@ -850,7 +857,7 @@ function updateUIControls() {
       ? "گام‌های موسیقی ایرانی – دستگاه، ریزپرده و تحلیل تعاملی"
       : currentLanguage === "fr"
         ? "Échelles de musique persane – Dastgah, microtons et analyse interactive"
-        : "Persian Music Scales – Dastgah, Microtones & Interactive Scale Analyzer";
+        : "Persian Music Scales – Dastgah, Microtones & Scale Analyzer";
   pageTitle.textContent = title;
 
   // Update bottom navigation labels

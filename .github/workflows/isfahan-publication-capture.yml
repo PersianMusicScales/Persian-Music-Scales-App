@@ -1,0 +1,46 @@
+name: Capture Isfahan publication assets (design branch only)
+on:
+  # Publication captures are intentional; unrelated CI changes must not
+  # regenerate images or create new bot commits requiring fresh approval.
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  capture:
+    if: github.repository == 'PersianMusicScales/Persian-Music-Scales-App' && github.ref == 'refs/heads/design/isfahan-assets-guide-search'
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: npm run assets:refresh
+      - name: Validate generated assets and Guide
+        run: npx playwright test tests/public-assets.spec.cjs tests/guide-stage1.spec.cjs --project=desktop-chromium
+      - name: Upload generated assets for visual review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: isfahan-publication-assets
+          path: |
+            assets/screenshots/
+            assets/images/diatonic-circle*.png
+            assets/images/persian-scale*.png
+            assets/images/example*.png
+            assets/images/og-image.jpg
+            docs/isfahan-blue/
+      - name: Commit only the generated assets to the design branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/screenshots/screenshot-*.png assets/images/diatonic-circle*.png assets/images/persian-scale*.png assets/images/example*.png assets/images/og-image.jpg docs/isfahan-blue/*.webp htmls/guide.html manifest.json service-worker.js
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Capture current Isfahan screenshots and localized Guide diagrams"
+          git push origin HEAD:refs/heads/design/isfahan-assets-guide-search

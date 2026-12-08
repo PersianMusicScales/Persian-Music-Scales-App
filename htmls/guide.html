@@ -3,7 +3,7 @@
 <head>
   <!-- PWA Manifest -->
   <link rel="manifest" href="../manifest.json" />
-  <meta name="theme-color" content="#4B4E6D" />
+  <meta name="theme-color" content="#faf3e6" />
   
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -15,9 +15,9 @@
   <meta name="description" content="Multilingual guide to Persian Music Scales: circle navigation, transposition, Dastgah and Avaz, audio analysis, tuner, installation, and scientific references." />
 
   <!-- Open Graph Metadata for Link Sharing -->
-  <meta property="og:title" content="Persian Music Scale App" />
+  <meta property="og:title" content="Persian Music Scales – Interactive Guide" />
   <meta property="og:description" content="Guide to Persian scale diagrams, transposition and modal note functions." />
-  <meta property="og:url" content="https://persianmusicscales.github.io/Persian-Music-Scales-App/" />
+  <meta property="og:url" content="https://persianmusicscales.github.io/Persian-Music-Scales-App/htmls/guide.html" />
   <meta property="og:type" content="website" />
 
   <!-- Link to External CSS -->
@@ -40,7 +40,7 @@
       document.documentElement.lang = lang;
       document.documentElement.dir = lang === "fa" ? "rtl" : "ltr";
       document.title = lang === "fa" ? "راهنمای گام‌های موسیقی ایرانی" :
-        lang === "fr" ? "Guide des gammes de musique persane" : "How to Use Persian Music Scales";
+        lang === "fr" ? "Guide des gammes de musique persane" : "How to Use Persian Music Scales – Interactive Guide";
       document.getElementById("pageTitle").textContent = guideLanguageLabels[lang].title;
       document.querySelectorAll(".bottom-nav .menu-text").forEach((el, i) => {
         el.textContent = guideLanguageLabels[lang].nav[i];
@@ -61,7 +61,13 @@
   </script>
   <meta name="description" content="Guide to using the Persian Music Scales interactive circle, transposition controls, scale playback, tuner and melody-analysis tools." />
   <link rel="canonical" href="https://persianmusicscales.github.io/Persian-Music-Scales-App/htmls/guide.html" />
-  <link rel="stylesheet" href="../csss/isfahan-blue.css?v=5" />
+  <link rel="stylesheet" href="../csss/isfahan-blue.css?v=6" />
+<link rel="icon" type="image/png" sizes="96x96" href="../assets/icons/icon-96x96.png">
+<meta property="og:site_name" content="Persian Music Scales">
+<meta property="og:image" content="https://persianmusicscales.github.io/Persian-Music-Scales-App/assets/images/og-image.jpg">
+<meta property="og:image:alt" content="Persian Music Scales in the Isfahan Blue theme">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://persianmusicscales.github.io/Persian-Music-Scales-App/assets/images/og-image.jpg">
 </head>
 <body class="isfahan-guide">
   <header>
@@ -166,8 +172,8 @@
 <p><a class="guide-try" href="../index.html?lang=fr">Ouvrir les cercles musicaux</a></p><div class="guide-merged-circles"><h3 class="guide-merged-heading">Explorer les cercles musicaux</h3><h2>Lire les deux cercles</h2>
       <p>Le schéma comporte deux cercles liés :</p>
       <ul>
-        <li><strong>Cercle diatonique :</strong> il présente les notes diatoniques de référence. En le faisant tourner, on transpose le modèle sans modifier sa structure intervallique.<figure class="guide-figure"><img src="../assets/images/diatonic-circle.png" alt="Cercle diatonique" ></figure></li>
-        <li><strong>Cercle des gammes persanes :</strong> il montre les degrés et les intervalles du modèle choisi. La note de référence n’est pas nécessairement le šāhed ni la note finale du dastgāh.<figure class="guide-figure"><img src="../assets/images/persian-scale.png" alt="Cercle des gammes persanes" ></figure></li>
+        <li><strong>Cercle diatonique :</strong> il présente les notes diatoniques de référence. En le faisant tourner, on transpose le modèle sans modifier sa structure intervallique.<figure class="guide-figure"><img src="../assets/images/diatonic-circle-fr.png" alt="Cercle diatonique" ></figure></li>
+        <li><strong>Cercle des gammes persanes :</strong> il montre les degrés et les intervalles du modèle choisi. La note de référence n’est pas nécessairement le šāhed ni la note finale du dastgāh.<figure class="guide-figure"><img src="../assets/images/persian-scale-fr.png" alt="Cercle des gammes persanes" ></figure></li>
       </ul>
 
       <h3>Note de référence et fonctions des degrés</h3>
@@ -180,7 +186,7 @@
 
       <h2>Exemple</h2>
       <p>Par exemple, avec do (C) comme note de référence, une rotation de 60° la remplace par ré (D). Les intervalles et les degrés associés aux éventuels signes de šāhed et de note finale restent inchangés.</p>
-      <img src="../assets/images/example.png" alt="Exemple de visualisation d’une gamme persane" >
+      <img src="../assets/images/example-fr.png" alt="Exemple de visualisation d’une gamme persane" >
 <h3>Notation et altérations</h3>
 <p>Touchez la carte de notation pour agrandir la portée. Les altérations sont calculées d’après le modèle de hauteurs et ne constituent pas nécessairement une armure traditionnelle du radif.</p></div></div></details>
 
@@ -241,11 +247,11 @@
       <ul>
         <li>
           <strong>دایره دیاتونیک:</strong> نت‌های مرجع دیاتونیک را نشان می‌دهد. با چرخاندن این دایره می‌توان گام را انتقال داد، بی‌آنکه ترتیب فاصله‌های آن تغییر کند.
-        <figure class="guide-figure"><img src="../assets/images/diatonic-circle.png" alt="دایره دیاتونیک" ></figure></li>
+        <figure class="guide-figure"><img src="../assets/images/diatonic-circle-fa.png" alt="دایره دیاتونیک" ></figure></li>
 
         <li>
           <strong>دایره گام‌های ایرانی:</strong> درجات و فاصله‌های مدل انتخاب‌شده را نشان می‌دهد. نت مرجعِ بالای دایره لزوماً شاهد یا نت پایانی دستگاه نیست.
-        <figure class="guide-figure"><img src="../assets/images/persian-scale.png" alt="گام ایرانی" ></figure></li>
+        <figure class="guide-figure"><img src="../assets/images/persian-scale-fa.png" alt="گام ایرانی" ></figure></li>
       </ul>
 
       <h3>نت مرجع و نقش نت‌ها</h3>
@@ -260,7 +266,7 @@
 
       <h2>مثال</h2>
       <p>برای مثال، اگر نت مرجع «دو» باشد، با چرخاندن دایرهٔ دیاتونیک به اندازهٔ ۶۰ درجه، نت مرجع به «رِ» تغییر می‌کند. فاصله‌های گام و درجه‌هایی که نشانگر شاهد یا نت پایانی دارند، نسبت به یکدیگر ثابت می‌مانند.</p>
-      <img src="../assets/images/example.png" alt="نمونه دایره گام‌های ایرانی" >
+      <img src="../assets/images/example-fa.png" alt="نمونه دایره گام‌های ایرانی" >
 <h3>سرکلید و نمادهای تغییر</h3>
 <p>برای نمایش بزرگ‌تر نت‌نویسی روی کارت سرکلید بزنید. نشانه‌های نمایش‌داده‌شده بر پایهٔ مدل تقریبی درجات صوتی محاسبه شده‌اند و لزوماً سرکلید متعارف ردیف نیستند.</p></div></div></details>
 

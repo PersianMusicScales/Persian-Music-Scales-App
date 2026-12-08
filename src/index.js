@@ -1214,7 +1214,12 @@ function revealPianoDock() {
   if (panel.bottom > bottom) window.scrollBy({ top: panel.bottom - bottom, behavior: "instant" });
   else if (panel.top < 0) window.scrollBy({ top: panel.top - 10, behavior: "instant" });
 }
+// Remember the exact viewport before opening, not the position after
+// revealing either octave. Closing must undo only the dock's scroll change.
+let pianoReturnScroll = null;
 function setPianoDockOpen(open) {
+  if (open === !pianoDialog.hidden) return;
+  if (open) pianoReturnScroll = { left: window.scrollX, top: window.scrollY };
   piano.stop();
   pianoDialog.hidden = !open;
   pianoLaunch.setAttribute("aria-expanded", String(open));
@@ -1223,7 +1228,12 @@ function setPianoDockOpen(open) {
     pianoKeys.querySelector("button")?.focus({ preventScroll: true });
     revealPianoDock();
   } else {
-    pianoLaunch.focus();
+    const previous = pianoReturnScroll;
+    pianoReturnScroll = null;
+    // Force the collapsed layout to settle before restoring the old offset.
+    pianoLaunch.getBoundingClientRect();
+    pianoLaunch.focus({ preventScroll: true });
+    if (previous) window.scrollTo({ ...previous, behavior: "instant" });
   }
 }
 pianoLaunch.addEventListener("click", () => setPianoDockOpen(pianoDialog.hidden));

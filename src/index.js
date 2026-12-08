@@ -575,6 +575,7 @@ function updateDynamicLabels() {
       lang: currentLanguage
     });
   }
+  window.dispatchEvent(new Event("persian-scale-change"));
 }
 
 function updateScaleTextSummary() {
@@ -1105,101 +1106,110 @@ function parseNote(note) {
   return frequency;
 }
 
-function playNote(audioCtx, frequency, duration, startTime) {
-  if (!frequency) return;
-
-  const oscillator = audioCtx.createOscillator();
-  oscillator.type = "sine";
-
-  const gainNode = audioCtx.createGain();
-  gainNode.gain.setValueAtTime(0, startTime);
-
-  // Attack
-  gainNode.gain.linearRampToValueAtTime(0.8, startTime + 0.02);
-  // Sustain
-  gainNode.gain.setValueAtTime(0.8, startTime + duration - 0.1);
-  // Release
-  gainNode.gain.linearRampToValueAtTime(0, startTime + duration);
-
-  oscillator.connect(gainNode);
-  gainNode.connect(audioCtx.destination);
-  oscillator.frequency.value = frequency;
-
-  oscillator.start(startTime);
-  oscillator.stop(startTime + duration);
+// Both listening modes use the same exact circle model and piano voice.
+const pianoLaunch = document.getElementById("scaleKeyboardButton");
+const pianoDialog = document.getElementById("scaleKeyboardDialog");
+const pianoKeys = document.getElementById("scaleKeyboardKeys");
+const pianoTitle = document.getElementById("scaleKeyboardTitle");
+const pianoClose = document.getElementById("scaleKeyboardClose");
+const pianoStatus = document.getElementById("scaleKeyboardStatus");
+const pianoShortcuts = "asdfghjk";
+const pianoCopy = {
+  en: { open: "Play the scale yourself", title: "Scale keyboard", close: "Close", help: "Tap a pad or use A S D F G H J K. Microtonal pitches follow the selected scale.", error: "Audio could not start. Tap again to retry." },
+  fr: { open: "Jouer la gamme vous-même", title: "Clavier de la gamme", close: "Fermer", help: "Touchez une touche ou utilisez A S D F G H J K. Les hauteurs suivent la gamme microtonale.", error: "Impossible de démarrer le son. Réessayez." },
+  fa: { open: "گام را خودتان بنوازید", title: "صفحه‌کلید گام", close: "بستن", help: "کلیدها را لمس کنید یا از A S D F G H J K استفاده کنید. ریزپرده‌ها مطابق گام انتخابی هستند.", error: "پخش صدا آغاز نشد. دوباره تلاش کنید." }
+};
+const piano = PersianScalePiano.player(pitch => {
+  const labels = outerScale.querySelectorAll(".dynamic-label");
+  labels.forEach((label, index) => label.classList.toggle("teeter-animate", !!pitch && index === pitch.degree % labels.length));
+});
+function selectedPianoNotes() {
+  const tr = translations[currentLanguage];
+  const root = findClosestLabel(0, tr.displayLabels, tr.koron, tr.sori).parseableText.split("/")[0].trim();
+  const tonic = parseNote(root);
+  return PersianScalePiano.notes(scaleData[scaleSelector.value].angles, tonic).map(pitch => {
+    const label = findClosestLabel(pitch.degree === 7 ? 0 : scaleData[scaleSelector.value].angles[pitch.degree], tr.displayLabels, tr.koron, tr.sori);
+    return { ...pitch, label: label.displayText.replace(/<\/?sup>/g, " ").split("/")[0].trim() };
+  });
 }
-
-function animateLabelDuringNote(singleNote, audioCtx, startTime, duration) {
-  const now = audioCtx.currentTime;
-  const startDelayMs = Math.max(0, (startTime - now) * 1000);
-  const endDelayMs = startDelayMs + duration * 1000;
-
-  setTimeout(() => {
-    const labels = outerScale.querySelectorAll(".dynamic-label");
-    labels.forEach((label) => {
-      if (label.dataset.singleNote === singleNote) {
-        label.classList.add("teeter-animate");
-      }
-    });
-  }, startDelayMs);
-
-  setTimeout(() => {
-    const labels = outerScale.querySelectorAll(".dynamic-label");
-    labels.forEach((label) => {
-      if (label.dataset.singleNote === singleNote) {
-        label.classList.remove("teeter-animate");
-      }
-    });
-  }, endDelayMs);
+function pianoError() {
+  pianoStatus.textContent = pianoCopy[currentLanguage].error;
 }
-
 function playOuterScale() {
-  const scaleName = scaleSelector.value;
-  const { angles } = scaleData[scaleName];
-  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  let currentTime = audioCtx.currentTime;
-
-  const noteDuration = 1.0;
-  let lastFreq = 0;
-  let firstNoteFrequency = null; // Store the first note's frequency
-  let firstNoteName = null;
-
-  for (let i = 0; i < 7; i++) {
-    const angle = angles[i % angles.length];
-    const { parseableText } = findClosestLabel(
-      angle,
-      translations[currentLanguage].displayLabels,
-      translations[currentLanguage].koron,
-      translations[currentLanguage].sori
-    );
-    const singleNote = parseableText.split("/")[0].trim();
-    let freq = parseNote(singleNote);
-
-    if (freq) {
-      if (i === 0) {
-        firstNoteFrequency = freq;
-        firstNoteName = singleNote;
-      }
-      // Ensure ascending
-      while (freq <= lastFreq) {
-        freq *= 2;
-      }
-      playNote(audioCtx, freq, noteDuration, currentTime);
-      animateLabelDuringNote(singleNote, audioCtx, currentTime, 1.0);
-
-      lastFreq = freq;
-      currentTime += 1.0;
-    }
-  }
-
-  // Play the first note again in the next octave
-  if (firstNoteFrequency) {
-    const freqNextOctave = firstNoteFrequency * 2;
-    playNote(audioCtx, freqNextOctave, noteDuration, currentTime);
-    animateLabelDuringNote(firstNoteName, audioCtx, currentTime, 1.0);
-  }
+  pianoStatus.textContent = "";
+  piano.play(selectedPianoNotes()).catch(pianoError);
 }
-
+let currentPianoNotes = [];
+function refreshScaleKeyboard() {
+  const copy = pianoCopy[currentLanguage];
+  pianoLaunch.setAttribute("aria-label", copy.open);
+  pianoLaunch.title = copy.open;
+  pianoTitle.textContent = copy.title + " · " + translations[currentLanguage].scales[scaleSelector.value];
+  pianoClose.textContent = copy.close;
+  document.getElementById("scaleKeyboardHelp").textContent = copy.help;
+  pianoDialog.dir = currentLanguage === "fa" ? "rtl" : "ltr";
+  currentPianoNotes = selectedPianoNotes();
+  pianoKeys.replaceChildren(...currentPianoNotes.map((pitch, index) => {
+    const key = document.createElement("button");
+    key.type = "button";
+    key.className = "scale-piano-key";
+    key.dataset.degree = String(index);
+    key.dataset.cents = String(pitch.cents);
+    key.dataset.hz = String(pitch.hz);
+    key.setAttribute("aria-label", pitch.label + " · " + pitch.cents + " cents");
+    for (const [cls, value] of [["piano-degree", index === 7 ? "8" : String(index + 1)], ["piano-note", pitch.label], ["piano-cents", pitch.cents + "¢"], ["piano-shortcut", pianoShortcuts[index].toUpperCase()]]) {
+      const span = document.createElement("span");
+      span.className = cls;
+      span.textContent = value;
+      key.append(span);
+    }
+    return key;
+  }));
+}
+function tapScaleKey(key) {
+  const pitch = currentPianoNotes[Number(key.dataset.degree)];
+  if (!pitch) return;
+  pianoStatus.textContent = "";
+  key.classList.add("key-sounding");
+  setTimeout(() => key.classList.remove("key-sounding"), 440);
+  piano.tap(pitch).catch(pianoError);
+}
+pianoLaunch.addEventListener("click", () => {
+  piano.stop();
+  refreshScaleKeyboard();
+  if (!pianoDialog.open) pianoDialog.showModal();
+  pianoKeys.querySelector("button")?.focus({ preventScroll: true });
+});
+pianoClose.addEventListener("click", () => pianoDialog.close());
+pianoDialog.addEventListener("close", () => {
+  piano.stop();
+  pianoLaunch.focus({ preventScroll: true });
+});
+pianoKeys.addEventListener("pointerdown", event => {
+  const key = event.target.closest("button[data-degree]");
+  if (!key || event.button !== 0) return;
+  event.preventDefault();
+  key.focus({ preventScroll: true });
+  tapScaleKey(key);
+});
+pianoKeys.addEventListener("click", event => {
+  const key = event.target.closest("button[data-degree]");
+  if (key && event.detail === 0) tapScaleKey(key);
+});
+pianoDialog.addEventListener("keydown", event => {
+  if (event.ctrlKey || event.altKey || event.metaKey || event.isComposing) return;
+  const index = pianoShortcuts.indexOf(event.key.toLowerCase());
+  if (index < 0 || event.key.length !== 1) return;
+  event.preventDefault();
+  if (!event.repeat) tapScaleKey(pianoKeys.children[index]);
+});
+window.addEventListener("persian-scale-change", () => {
+  piano.stop();
+  refreshScaleKeyboard();
+});
+document.addEventListener("visibilitychange", () => { if (document.hidden) piano.stop(); });
+window.addEventListener("pagehide", piano.stop);
+refreshScaleKeyboard();
 playScaleBtn.addEventListener("click", playOuterScale);
 
 /* ========== 4) Language Detection Script ========== */

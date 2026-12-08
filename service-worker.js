@@ -1,7 +1,7 @@
 /* Persian Music Scales PWA service worker — iOS playback + on-demand example audio v5.5 */
 "use strict";
 
-const CACHE_VERSION = "v43-v4-release-r1";
+const CACHE_VERSION = "v44-piano-keyboard";
 const CACHE_NAME = `persian-music-scales-${CACHE_VERSION}`;
 
 /* These files are required for the main application and analyzer shell. */
@@ -18,6 +18,8 @@ const CORE_FILES = [
   "./assets/notation/koron.svg",
   "./assets/notation/sori.svg",
   "./src/index.js",
+  "./src/scale-piano.js",
+  "./csss/scale-keyboard.css",
   "./reference/i18n.js",
   "./assets/icons/icon-192x192.png",
   "./src/audio-analyzer.js",
@@ -63,6 +65,7 @@ const OPTIONAL_FILES = [
   "./reference/glossary.html",
   "./reference/dataset.html",
   "./reference/sources.html",
+  "./reference/privacy.html",
   "./data/persian-scales.json",
   "https://cdn.jsdelivr.net/npm/sweetalert2@9.17.4",
   "https://cdn.jsdelivr.net/npm/aubiojs@0.1.1/build/aubio.min.js"

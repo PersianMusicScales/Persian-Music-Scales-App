@@ -9,7 +9,7 @@ module.exports = defineConfig({
   projects: [
     { name: "desktop-chromium", use: { ...devices["Desktop Chrome"] } },
     { name: "mobile-chromium", use: { ...devices["Pixel 7"] } },
-    { name: "webkit-audio", testIgnore: [], testMatch: "**/webkit-audio.spec.cjs", use: { ...devices["Desktop Safari"] } }
+    { name: "webkit-audio", testIgnore: [], testMatch: ["**/webkit-audio.spec.cjs", "**/scale-piano.spec.cjs"], use: { ...devices["Desktop Safari"] } }
   ],
   webServer: {
     command: "python3 -m http.server 4173 --bind 127.0.0.1",

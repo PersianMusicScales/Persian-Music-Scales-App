@@ -1,0 +1,3 @@
+# Scale piano and keyboard
+
+The existing Play Scale control now plays the selected model from its displayed reference pitch up to the octave and back down, with the same synthesized struck-string sound used by the author's World Music Scales Atlas. There is no instrument or direction option. The floating keyboard opens an eight-pad modal for the seven degrees plus octave, with touch, mouse and A–K shortcuts. All frequencies derive from the unchanged numerical circle intervals; this is a piano-like synthesis, not a sampled acoustic piano or a claim about traditional intonation. Existing recognition and tuner playback are untouched. The new assets are included in offline core caching. Test phone playback and installed upgrades before release.

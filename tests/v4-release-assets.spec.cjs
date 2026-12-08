@@ -14,7 +14,7 @@ test("old cached model cannot shadow the versioned model after offline restart",
   await page.goto("/index.html?lang=en", { waitUntil: "domcontentloaded" });
   await page.evaluate(async () => { await navigator.serviceWorker.ready; });
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller), {timeout: 30000}).toBe(true);
-  await page.evaluate(async () => { const name = (await caches.keys()).find(n => n.startsWith("persian-music-scales-v43")); const cache = await caches.open(name); await cache.put(new URL("data/v4-forest.json",location.href),new Response('{"stale":true}')); });
+  await page.evaluate(async () => { const name = (await caches.keys()).find(n => n.startsWith("persian-music-scales-")); const cache = await caches.open(name); await cache.put(new URL("data/v4-forest.json",location.href),new Response('{"stale":true}')); });
   await context.setOffline(true);
   await page.reload({waitUntil:"domcontentloaded"});
   const model = await page.evaluate(async () => {const r = await fetch("data/v4-forest.r1.json"); const m = await r.json(); return {format:m.format, trees:m.trees.length};});

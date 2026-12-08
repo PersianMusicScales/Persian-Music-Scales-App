@@ -93,6 +93,7 @@
 
   <!-- Link to External CSS -->
   <link rel="stylesheet" href="csss/indexstyle.css?v=20261111-avaz-color" />
+  <link rel="stylesheet" href="csss/scale-keyboard.css" />
   <link rel="stylesheet" href="csss/audio-analyzer.css?v=20261121-v4" />
   <link rel="stylesheet" href="csss/bottom-nav.css?v=20261111-unified" />
 
@@ -420,6 +421,16 @@
 
 
 
+
+  <button id="scaleKeyboardButton" class="scale-keyboard-launch" type="button" aria-label="Play the scale yourself" aria-haspopup="dialog" aria-controls="scaleKeyboardDialog">
+    <svg viewBox="0 0 32 25" width="28" height="23" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="23" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7 1v23M13 1v23M19 1v23M25 1v23" stroke="currentColor" stroke-width="1.4"/><path d="M5 1h4v13H5zM11 1h4v13h-4zM23 1h4v13h-4z" fill="currentColor"/></svg>
+  </button>
+  <dialog id="scaleKeyboardDialog" class="scale-keyboard-dialog" aria-labelledby="scaleKeyboardTitle" aria-describedby="scaleKeyboardHelp">
+    <header class="scale-keyboard-header"><h2 id="scaleKeyboardTitle">Scale keyboard</h2><button id="scaleKeyboardClose" type="button">Close</button></header>
+    <p id="scaleKeyboardHelp">Tap a pad or use A S D F G H J K.</p>
+    <div id="scaleKeyboardKeys" class="scale-piano-keys" dir="ltr"></div>
+    <p id="scaleKeyboardStatus" role="status" aria-live="polite"></p>
+  </dialog>
 
   <!-- Audio Track Analyzer drawer -->
   <div id="audioAnalyzerBackdrop" class="audio-analyzer-backdrop" aria-hidden="true"></div>
@@ -849,7 +860,8 @@
   <!-- External Scripts -->
   <script src="src/key-signature.js"></script>
   <script src="src/modal-roles.js"></script>
-  <script src="src/index.js?v=20261111-avaz-color"></script>
+  <script src="src/scale-piano.js"></script>
+  <script src="src/index.js?v=20261208-piano"></script>
   <script src="src/v4-panel.js"></script>
   <script src="src/audio-analyzer.js?v=20261121-best-match"></script>
 </body>

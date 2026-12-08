@@ -26,14 +26,13 @@ Notes.prototype.createNotes = function () {
       $note.dataset.frequency = this.tuner.getStandardFrequency(
         $note.dataset.value
       );
-      $note.innerHTML =
-        $note.dataset.name[0] +
-        '<span class="note-sharp">' +
-        ($note.dataset.name[1] || "") +
-        "</span>" +
-        '<span class="note-octave">' +
-        $note.dataset.octave +
-        "</span>";
+      const $sharp = document.createElement("span");
+      $sharp.className = "note-sharp";
+      $sharp.textContent = $note.dataset.name[1] || "";
+      const $octave = document.createElement("span");
+      $octave.className = "note-octave";
+      $octave.textContent = $note.dataset.octave;
+      $note.append($note.dataset.name[0], $sharp, $octave);
       this.$notesList.appendChild($note);
       this.$notes.push($note);
       this.$notesMap[$note.dataset.value] = $note;

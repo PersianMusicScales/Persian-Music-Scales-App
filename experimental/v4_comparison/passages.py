@@ -4,7 +4,7 @@ import subprocess
 import math
 from pathlib import Path
 import shutil
-from ffmpeg_input import staged_audio
+from ffmpeg_input import staged_audio, workspace_path
 
 import numpy as np
 
@@ -112,7 +112,7 @@ def extract_passage(source, destination, start, end):
     start, end = float(start), float(end)
     if not (math.isfinite(start) and math.isfinite(end) and 0 <= start < end):
         raise ValueError("Invalid passage boundaries")
-    destination = Path(destination)
+    destination = Path(workspace_path(destination))
     if destination.suffix.lower() != ".wav":
         raise ValueError("Passage output must be WAV")
     with staged_audio(source) as (directory, filename):

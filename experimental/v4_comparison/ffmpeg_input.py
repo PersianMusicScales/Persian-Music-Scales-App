@@ -5,6 +5,7 @@ No shell is involved; preserve the input's recognized audio extension.
 """
 from contextlib import contextmanager
 from pathlib import Path
+import os
 import shutil
 import tempfile
 
@@ -23,12 +24,26 @@ def fixed_input_name(suffix):
         case _: raise ValueError("Unsupported local audio extension")
 
 
+def workspace_path(path):
+    """Accept only direct files in the server/archive's private scratch directory."""
+    root = os.path.realpath(tempfile.gettempdir())
+    original = os.path.realpath(os.fspath(path))
+    # Resolve symlinks before the separator-aware containment test.
+    if not original.startswith(root + os.sep):
+        raise ValueError("Audio path is outside the temporary workspace")
+    workspace = os.path.dirname(original)
+    if os.path.dirname(workspace) != root or not os.path.basename(workspace).startswith(
+            ("v4-listening-", "kdc-v4-")):
+        raise ValueError("Audio path is outside a comparison workspace")
+    return original
+
+
 @contextmanager
 def staged_audio(path):
-    original = Path(path).resolve(strict=True)
-    if not original.is_file():
+    original = workspace_path(path)
+    if not os.path.isfile(original):
         raise ValueError("Choose a regular local audio file")
-    filename = fixed_input_name(original.suffix.lower())
+    filename = fixed_input_name(os.path.splitext(original)[1].lower())
     with tempfile.TemporaryDirectory(prefix="v4-ffmpeg-") as directory:
         shutil.copyfile(original, Path(directory) / filename)
         yield directory, filename

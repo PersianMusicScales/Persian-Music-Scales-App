@@ -11,14 +11,36 @@ import struct
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from ffmpeg_input import staged_audio
+from ffmpeg_input import staged_audio, workspace_path
 from passages import audio_envelope, extract_passage
 from v4_features import pitch_track, _pitch_track_numpy
+
+class WorkspaceBoundary(unittest.TestCase):
+    def test_only_owned_scratch_directories(self):
+        with tempfile.TemporaryDirectory(prefix="v4-listening-") as inside, tempfile.TemporaryDirectory() as outside:
+            good = Path(inside) / "input.wav"
+            good.write_bytes(b"audio")
+            bad = Path(outside) / "input.wav"
+            bad.write_bytes(b"private")
+            self.assertEqual(Path(workspace_path(good)), good.resolve())
+            for path in (bad, Path(inside) / ".." / Path(outside).name / "input.wav"):
+                with self.assertRaises(ValueError):
+                    with staged_audio(path):
+                        self.fail("Outside source was staged")
+            link = Path(inside) / "link.wav"
+            try:
+                link.symlink_to(bad)
+            except (OSError, NotImplementedError):
+                return  # Windows accounts may lack symlink creation rights.
+            with self.assertRaises(ValueError):
+                with staged_audio(link):
+                    self.fail("Outside symlink was followed")
+
 
 @unittest.skipUnless(shutil.which("ffmpeg"), "FFmpeg is required")
 class DecoderRegression(unittest.TestCase):
     def test_staged_file_matches_direct_decoder(self):
-        with tempfile.TemporaryDirectory() as d:
+        with tempfile.TemporaryDirectory(prefix="v4-listening-") as d:
             source = Path(d) / "- test & music.wav"
             with wave.open(str(source), "wb") as w:
                 w.setparams((1, 2, 16000, 0, "NONE", "not compressed"))

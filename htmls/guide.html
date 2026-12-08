@@ -3,7 +3,7 @@
 <head>
   <!-- PWA Manifest -->
   <link rel="manifest" href="../manifest.json" />
-  <meta name="theme-color" content="#4B4E6D" />
+  <meta name="theme-color" content="#faf3e6" />
   
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -15,9 +15,9 @@
   <meta name="description" content="Multilingual guide to Persian Music Scales: circle navigation, transposition, Dastgah and Avaz, audio analysis, tuner, installation, and scientific references." />
 
   <!-- Open Graph Metadata for Link Sharing -->
-  <meta property="og:title" content="Persian Music Scale App" />
+  <meta property="og:title" content="Persian Music Scales – Interactive Guide" />
   <meta property="og:description" content="Guide to Persian scale diagrams, transposition and modal note functions." />
-  <meta property="og:url" content="https://persianmusicscales.github.io/Persian-Music-Scales-App/" />
+  <meta property="og:url" content="https://persianmusicscales.github.io/Persian-Music-Scales-App/htmls/guide.html" />
   <meta property="og:type" content="website" />
 
   <!-- Link to External CSS -->
@@ -40,7 +40,7 @@
       document.documentElement.lang = lang;
       document.documentElement.dir = lang === "fa" ? "rtl" : "ltr";
       document.title = lang === "fa" ? "راهنمای گام‌های موسیقی ایرانی" :
-        lang === "fr" ? "Guide des gammes de musique persane" : "How to Use Persian Music Scales";
+        lang === "fr" ? "Guide des gammes de musique persane" : "How to Use Persian Music Scales – Interactive Guide";
       document.getElementById("pageTitle").textContent = guideLanguageLabels[lang].title;
       document.querySelectorAll(".bottom-nav .menu-text").forEach((el, i) => {
         el.textContent = guideLanguageLabels[lang].nav[i];
@@ -61,7 +61,13 @@
   </script>
   <meta name="description" content="Guide to using the Persian Music Scales interactive circle, transposition controls, scale playback, tuner and melody-analysis tools." />
   <link rel="canonical" href="https://persianmusicscales.github.io/Persian-Music-Scales-App/htmls/guide.html" />
-  <link rel="stylesheet" href="../csss/isfahan-blue.css?v=5" />
+  <link rel="stylesheet" href="../csss/isfahan-blue.css?v=6" />
+<link rel="icon" type="image/png" sizes="96x96" href="../assets/icons/icon-96x96.png">
+<meta property="og:site_name" content="Persian Music Scales">
+<meta property="og:image" content="https://persianmusicscales.github.io/Persian-Music-Scales-App/assets/images/og-image.jpg">
+<meta property="og:image:alt" content="Persian Music Scales in the Isfahan Blue theme">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://persianmusicscales.github.io/Persian-Music-Scales-App/assets/images/og-image.jpg">
 </head>
 <body class="isfahan-guide">
   <header>

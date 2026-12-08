@@ -159,7 +159,7 @@ body.isfahan-guide .guide-topic,body.isfahan-about .hero-card,body.isfahan-about
 }
 body.isfahan-about .hero-card::after {border-color:transparent;background:var(--isfahan-spray-right) right bottom/contain no-repeat;opacity:.34;}
 body.isfahan-guide .guide-topic[open] {border-color:var(--isfahan-gold);}
-body.isfahan-guide footer {background-color:var(--isfahan-ink);color:var(--isfahan-ivory);}
+body.isfahan-guide footer {background:linear-gradient(#fffaf0,#f6ead6);color:var(--isfahan-ink);border-top:1px solid var(--isfahan-gold);}
 body.isfahan-offline .message-container {background-color:var(--isfahan-panel);color:var(--isfahan-ink);box-shadow:var(--isfahan-shadow);}
 body.isfahan-offline .retry-button {color:var(--isfahan-ink);background:var(--isfahan-ivory);box-shadow:inset 0 0 0 1px var(--isfahan-edge);}
 body.isfahan-offline .retry-button:hover {background:var(--isfahan-ink);color:var(--isfahan-ivory);}
@@ -182,23 +182,23 @@ body.isfahan-scales .play-button-container > #playScale {
   box-shadow: inset 0 1px 0 white, 0 2px 3px #71593322;
 }
 body.isfahan-tuner, body.isfahan-offline {
-  background: var(--isfahan-crown) center top / 100% 100px no-repeat,
+  background: var(--isfahan-wing) center top 8px / min(240px,58%) 64px no-repeat,
     var(--isfahan-footer) center bottom / min(760px,100%) 64px no-repeat,
     radial-gradient(ellipse at center, #fff8edf0, #faf1df55),
     var(--isfahan-arabesque) center / 300px 300px repeat,
     var(--paper-wash), var(--isfahan-tile) center / 94px 92px;
 }
-body.isfahan-offline { background-position: center top, center bottom 32px, center, center; }
+body.isfahan-offline { background-position: center top 8px, center bottom 32px, center, center, center, center; }
 body.isfahan-tuner :is(.a4,.auto) {
   background: var(--isfahan-ivory);
   border-radius: 12px;
   box-shadow: 0 0 0 4px var(--isfahan-ivory), 0 0 0 5px var(--isfahan-edge);
 }
-body.isfahan-tuner { background-position: center top, center bottom 72px, center, center; }
+body.isfahan-tuner { background-position: center top 8px, center bottom 72px, center, center, center, center; }
 body > .wrap {
   padding-top: 85px;
   box-shadow: var(--isfahan-shadow);
-  background: var(--isfahan-crown) center top / 100% 85px no-repeat, var(--isfahan-panel);
+  background: var(--isfahan-wing) center top 8px / min(240px,58%) 64px no-repeat, var(--isfahan-panel);
 }
 body > .wrap h1, body > .wrap h2, body.isfahan-guide .guide-page-title,
 body.isfahan-about .hero-card h1 { font-family: Georgia, "Times New Roman", serif; }
@@ -256,3 +256,16 @@ body.isfahan-about .hero-card h1 { font-family: Georgia, "Times New Roman", seri
   }
   body.isfahan-scales main::after { content: none; }
 }
+
+/* Secondary-page refinement; leave the shared musical workspace unchanged. */
+body.isfahan-guide .guide-instruction { background:#f5ead5; border-inline-start-color:var(--isfahan-gold); color:var(--isfahan-ink); }
+body.isfahan-guide .guide-topic[open] > summary { background:linear-gradient(110deg,#f9eedb,#fffaf0); box-shadow:inset 0 -1px #c79c5d44; }
+body.isfahan-guide .guide-topic-icon { border:1px solid #c5a16c6b; background:#edf2ed; }
+body.isfahan-guide .guide-topic-content .guide-try { background:var(--isfahan-ink); color:#fffaf0; }
+body.isfahan-guide .guide-model-boundaries { background:#f7ecd9; border-color:var(--isfahan-edge); }
+body.isfahan-guide .guide-figure img, body.isfahan-guide .guide-merged-circles > img { background:var(--isfahan-ivory);outline:1px solid #c49a5e66; }
+body > .wrap .note { border-inline-start-color:var(--isfahan-gold);background:#f7ecd9; }
+body > .wrap .reference-language-selector { border-color:var(--isfahan-edge);background:var(--isfahan-ivory);color:var(--isfahan-ink); }
+.project-introduction .project-preview { margin:18px auto;text-align:center; }
+.project-preview img { display:block;width:min(100%,290px);height:auto;aspect-ratio:1;object-fit:contain;margin:0 auto 6px;border:1px solid var(--isfahan-edge);border-radius:12px; }
+.project-preview figcaption { color:#5b5144;font-size:.82rem; }

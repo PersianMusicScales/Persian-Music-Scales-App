@@ -13,8 +13,23 @@ import webbrowser
 import zipfile
 
 from passages import compare
-from radif_release import EXTENSIONS, MAX_UPLOAD
+from radif_release import MAX_UPLOAD
 from reference import load_reference
+
+
+# Select server-owned filenames; never concatenate request data into a path.
+def upload_filename(suffix):
+    match suffix:
+        case ".flac": return "input.flac"
+        case ".wav": return "input.wav"
+        case ".mp3": return "input.mp3"
+        case ".m4a": return "input.m4a"
+        case ".aac": return "input.aac"
+        case ".ogg": return "input.ogg"
+        case ".aiff": return "input.aiff"
+        case ".aif": return "input.aif"
+        case ".opus": return "input.opus"
+        case _: raise ValueError("Choose a supported audio file.")
 
 
 class ComparisonHandler(BaseHTTPRequestHandler):
@@ -59,12 +74,10 @@ class ComparisonHandler(BaseHTTPRequestHandler):
             name = PureWindowsPath(unquote(self.headers.get("X-Filename", ""))).name
             if Path(name).stem.casefold() in self.server.reference.blocked_stems:
                 raise ValueError("This filename belongs to the reserved KDC final test.")
-            suffix = Path(name).suffix.lower()
-            if suffix not in EXTENSIONS:
-                raise ValueError("Choose a supported audio file.")
+            filename = upload_filename(Path(name).suffix.lower())
             with tempfile.TemporaryDirectory(prefix="v4-listening-") as directory:
                 scratch = Path(directory)
-                source = scratch / ("input" + suffix)
+                source = scratch / filename
                 with source.open("wb") as file:
                     remaining = size
                     while remaining:

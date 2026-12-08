@@ -1690,3 +1690,16 @@ body > main {
 @media (max-width:350px) {
   .scale-meta { flex-wrap:wrap; gap:5px; }
 }
+
+/* Height-aware desktop browser workspace. Budget for the taller ornamental
+   header, fixed two-row toolbar, action deck, metadata and fixed navigation.
+   The circle still uses the same concentric geometry and 24 angular positions.
+   A minimum diameter keeps labels usable on exceptionally short windows;
+   those windows scroll rather than clipping controls. PWA/mobile unchanged. */
+@media screen and (display-mode: browser) and (min-width: 769px) and (max-height: 1000px) {
+  :root {
+    --chart-size: min(20vw, max(160px, calc((100dvh - 505px) / 1.5)));
+  }
+  .scale-controls { margin-top: 6px; margin-bottom: 4px; padding-top: 4px; row-gap: 4px; }
+  .scale-meta { margin-top: 10px; }
+}

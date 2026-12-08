@@ -155,7 +155,12 @@ test("capture matched baseline and candidate at requested display sizes", async 
           await page.evaluate(async()=>{await document.fonts.ready;window.scrollTo(0,0);await Promise.all([...document.querySelectorAll("header, main")].flatMap(el=>[getComputedStyle(el).backgroundImage,getComputedStyle(el,"::after").backgroundImage]).flatMap(value=>[...value.matchAll(/url\(["']?([^"')]+)["']?\)/g)].map(match=>new Promise((resolve,reject)=>{const i=new Image();i.onload=resolve;i.onerror=reject;i.src=match[1]}))));});
           const geometry=await page.evaluate(()=>Object.fromEntries(["#circleContainer",".scale-controls",".scale-reference-row",".play-button-container",".bottom-nav"].map(s=>{const r=document.querySelector(s).getBoundingClientRect();return [s,[r.x,r.y,r.width,r.height]]})));
           if(variant==="before")beforeGeometry=geometry;
-          else for(const [selector,values] of Object.entries(geometry))values.forEach((value,i)=>expect(Math.abs(value-beforeGeometry[selector][i]),selector).toBeLessThanOrEqual(1));
+          else for(const [selector,values] of Object.entries(geometry))values.forEach((value,i)=>{
+            // Header height deliberately changed; compare workspace geometry relative to the circle.
+            const before=beforeGeometry[selector][i];
+            const shift=i===1 && selector!==".bottom-nav" ? geometry["#circleContainer"][1]-beforeGeometry["#circleContainer"][1] : 0;
+            expect(Math.abs(value-before-shift),selector).toBeLessThanOrEqual(1);
+          });
           const prefix=path.join(dir,name+"-"+lang+"-"+variant);
           await page.screenshot({path:prefix+".png",animations:"disabled",scale:"device"});
           if(dpr===3)await page.screenshot({path:prefix+"-css-size.png",animations:"disabled",scale:"css"});
@@ -163,5 +168,44 @@ test("capture matched baseline and candidate at requested display sizes", async 
         } finally {await context.close();}
       }
     }
+  }
+});
+
+test("ornamental title clears crown and desktop workspace fits above navigation", async ({page},testInfo) => {
+  test.skip(testInfo.project.name === "mobile-chromium", "explicit desktop and mobile viewport cases");
+  test.setTimeout(120000);
+  const fs=require("node:fs"), path=require("node:path");
+  const dir=path.join(__dirname,"..","isfahan-review",testInfo.project.name,"header-viewport");
+  fs.mkdirSync(dir,{recursive:true});
+  for (const [width,height] of [[1585,839],[1440,760],[1920,900],[1280,720],[1440,960],[390,844],[320,844]]) {
+    await page.setViewportSize({width,height});
+    await page.goto("/index.html?lang=en",{waitUntil:"domcontentloaded"});
+    for(const lang of ["en","fr","fa"]){
+      await page.locator("#languageSelector").selectOption(lang);
+      await page.evaluate(async()=>{await document.fonts.ready;window.scrollTo(0,0)});
+      const m=await page.evaluate(()=>{
+        const rect=s=>document.querySelector(s).getBoundingClientRect().toJSON();
+        const header=rect("body > header"),title=rect("body > header h1"),selector=rect("#languageSelector");
+        return {header,title,selector,art:parseFloat(getComputedStyle(document.querySelector("body > header")).getPropertyValue("--isfahan-header-art-height")),nav:rect(".bottom-nav"),meta:rect(".scale-meta"),deck:rect(".play-button-container"),staff:rect("#keySignatureButton"),analyzer:rect("#analysisComboToggle"),play:rect("#playScale")};
+      });
+      // Crown's central band ends at roughly 52% of the artwork height;
+      // the title's entire box must start at least 5 CSS px lower.
+      expect(m.title.top-m.header.top).toBeGreaterThanOrEqual(m.art*.53+5);
+      expect(m.title.bottom).toBeLessThanOrEqual(m.header.bottom);
+      expect(m.selector.left>=m.title.right-1 || m.selector.right<=m.title.left+1).toBeTruthy();
+      if(width>=769 && height>=760) {
+        for(const key of ["deck","staff","analyzer","play","meta"]) expect(m[key].bottom,key+" "+width+"x"+height+" "+lang).toBeLessThanOrEqual(m.nav.top-6);
+      } else if(width>=769) {
+        for(const key of ["staff","analyzer","play"]) expect(m[key].bottom,key).toBeLessThanOrEqual(m.nav.top-6);
+      }
+      await page.screenshot({path:path.join(dir,width+"x"+height+"-"+lang+".png"),animations:"disabled",scale:"css"});
+    }
+  }
+  for(const file of ["guide","about"]){
+    await page.setViewportSize({width:390,height:844});
+    await page.goto("/htmls/"+file+".html?lang=en",{waitUntil:"domcontentloaded"});
+    const m=await page.evaluate(()=>{const h=document.querySelector("body > header"),t=h.querySelector("h1"),r=h.getBoundingClientRect();return {clearance:t.getBoundingClientRect().top-r.top,art:parseFloat(getComputedStyle(h).getPropertyValue("--isfahan-header-art-height"))}});
+    expect(m.clearance).toBeGreaterThanOrEqual(m.art*.53+5);
+    await page.screenshot({path:path.join(dir,file+"-390.png"),animations:"disabled",scale:"css"});
   }
 });

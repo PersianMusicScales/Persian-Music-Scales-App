@@ -1130,7 +1130,31 @@ const pianoCopy = {
   fr: { open: "Jouer la gamme vous-même", title: "Clavier de la gamme", close: "Fermer", range: "Étendue du clavier", one: "1 octave", two: "2 octaves", touch: "Touchez les notes pour jouer.", desktop: "Cliquez sur une note ou utilisez", error: "Impossible de démarrer le son. Réessayez." },
   fa: { open: "گام را خودتان بنوازید", title: "صفحه‌کلید گام", close: "بستن", range: "گسترهٔ صفحه‌کلید", one: "۱ اکتاو", two: "۲ اکتاو", touch: "برای نواختن، نت‌ها را لمس کنید.", desktop: "روی نت کلیک کنید یا از این کلیدها استفاده کنید:", error: "پخش صدا آغاز نشد. دوباره تلاش کنید." }
 };
+// Track each struck pad separately so overlapping notes, repeated taps and
+// octave-equivalent pitches all retain their correct outer-circle feedback.
+const manualPianoNotes = new Map();
+function renderManualPianoHighlights() {
+  const labels = Array.from(outerScale.querySelectorAll(".dynamic-label"));
+  const activeDegrees = new Set(Array.from(manualPianoNotes.values(), note => note.pitch.degree % labels.length));
+  labels.forEach((label, index) => label.classList.toggle("piano-note-active", activeDegrees.has(index)));
+}
+function clearManualPianoHighlights() {
+  for (const [key, note] of manualPianoNotes) {
+    clearTimeout(note.timer);
+    key.classList.remove("key-sounding");
+  }
+  manualPianoNotes.clear();
+  renderManualPianoHighlights();
+}
+function endManualPianoNote(key, note) {
+  if (manualPianoNotes.get(key) !== note) return;
+  clearTimeout(note.timer);
+  manualPianoNotes.delete(key);
+  key.classList.remove("key-sounding");
+  renderManualPianoHighlights();
+}
 const piano = PersianScalePiano.player(pitch => {
+  if (!pitch) clearManualPianoHighlights();
   const labels = outerScale.querySelectorAll(".dynamic-label");
   labels.forEach((label, index) => label.classList.toggle("teeter-animate", !!pitch && index === pitch.degree % labels.length));
 });
@@ -1153,6 +1177,7 @@ function playOuterScale() {
 }
 let currentPianoNotes = [];
 function refreshScaleKeyboard() {
+  clearManualPianoHighlights();
   const copy = pianoCopy[currentLanguage];
   pianoLaunch.setAttribute("aria-label", copy.open);
   pianoLaunch.title = copy.open;
@@ -1209,9 +1234,26 @@ function tapScaleKey(key) {
   const pitch = currentPianoNotes[Number(key.dataset.degree)];
   if (!pitch) return;
   pianoStatus.textContent = "";
+  // tap() stops an automatic sequence synchronously before resuming audio.
+  // Start visual feedback after that reset, without waiting on mobile audio.
+  const playing = piano.tap(pitch);
+  const old = manualPianoNotes.get(key);
+  if (old) clearTimeout(old.timer);
+  const note = { pitch, timer: null };
+  manualPianoNotes.set(key, note);
   key.classList.add("key-sounding");
-  setTimeout(() => key.classList.remove("key-sounding"), 440);
-  piano.tap(pitch).catch(pianoError);
+  renderManualPianoHighlights();
+  note.timer = setTimeout(() => endManualPianoNote(key, note), PersianScalePiano.noteDurationMs);
+  playing.then(started => {
+    if (!started) return endManualPianoNote(key, note);
+    // Restart the release window at scheduling time if audio had to resume.
+    if (manualPianoNotes.get(key) !== note) return;
+    clearTimeout(note.timer);
+    note.timer = setTimeout(() => endManualPianoNote(key, note), PersianScalePiano.noteDurationMs);
+  }).catch(() => {
+    endManualPianoNote(key, note);
+    pianoError();
+  });
 }
 function revealPianoDock() {
   const panel = pianoDialog.getBoundingClientRect();
@@ -1256,6 +1298,12 @@ pianoRange.addEventListener("click", event => {
 });
 desktopPiano.addEventListener?.("change", refreshScaleKeyboard);
 pianoClose.addEventListener("click", () => setPianoDockOpen(false));
+// Suppress the native long-press selection/callout only on playable pads.
+for (const type of ["selectstart", "contextmenu", "dragstart"]) {
+  pianoKeys.addEventListener(type, event => {
+    if (event.target.closest("button[data-degree]")) event.preventDefault();
+  });
+}
 pianoKeys.addEventListener("pointerdown", event => {
   const key = event.target.closest("button[data-degree]");
   if (!key || event.button !== 0) return;

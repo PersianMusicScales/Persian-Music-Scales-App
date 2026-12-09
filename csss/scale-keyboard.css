@@ -93,3 +93,32 @@
 @media (prefers-reduced-motion: reduce) {
   .scale-keyboard-badge, .scale-keyboard-dock { animation: none; }
 }
+
+/* Native text selection/callouts interfere with rapid playing on touchscreens.
+   Keep the horizontal keyboard scroller and all other page text selectable. */
+.scale-piano-key, .scale-piano-key * {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+}
+.scale-piano-key { -webkit-tap-highlight-color: transparent; }
+
+/* Match the burgundy pad accent without moving the note or hiding its
+   Shahed/Finalis markers. Light fill preserves the marker contrast. */
+#outerScale .dynamic-label.piano-note-active {
+  background-color: #ffe1e8;
+  color: #68263d;
+  box-shadow: inset 0 0 0 2px #853b50, 0 0 0 3px #853b504d, 0 0 10px #853b5070;
+  z-index: 8;
+}
+#outerScale .dynamic-label.avaz-tonal-highlight.piano-note-active {
+  background-color: #ffe1e8;
+  box-shadow: inset 0 0 0 2px #853b50, 0 0 0 3px #853b504d, 0 0 10px #853b5070;
+}
+@media (forced-colors: active) {
+  #outerScale .dynamic-label.piano-note-active {
+    background-color: Highlight; color: HighlightText;
+    outline: 2px solid HighlightText;
+  }
+}

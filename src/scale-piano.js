@@ -93,10 +93,11 @@ globalThis.PersianScalePiano = (() => {
       // Manual playing supports up to six overlapping struck notes.
       if (frame) stop();
       const token = generation;
-      if (!await ready(token) || voices.size >= 6) return;
+      if (!await ready(token) || voices.size >= 6) return false;
       sound(pitch.hz, context.currentTime + .008);
+      return true;
     }
     return { play, tap, stop };
   }
-  return { notes, roundTrip, player };
+  return { notes, roundTrip, player, noteDurationMs: Math.round(DURATION * 1000) };
 })();

@@ -196,3 +196,43 @@ test("closing the dock restores the original circle and scroll position after ei
   await dock.locator("#scaleKeyboardClose").click();
   await checkReturn(scrolled);
 });
+
+
+test("manual keyboard prevents text selection and highlights the matching outer-circle degree", async ({page}) => {
+  await page.goto("/index.html?lang=en", {waitUntil:"domcontentloaded"});
+  const dock = page.locator("#scaleKeyboardDialog"), labels = page.locator("#outerScale .dynamic-label");
+  await page.locator("#scaleKeyboardButton").click();
+  const keys = dock.locator(".scale-piano-key");
+  const touch = await page.evaluate(() => navigator.maxTouchPoints > 0);
+  const note = keys.nth(1).locator(".piano-note");
+  for (const target of [keys.nth(1), note, keys.nth(1).locator(".piano-cents")]) {
+    expect(await target.evaluate(el => getComputedStyle(el).userSelect || getComputedStyle(el).webkitUserSelect)).toBe("none");
+  }
+  expect(await note.evaluate(el => !el.dispatchEvent(new Event("contextmenu", {bubbles:true,cancelable:true})))).toBe(true);
+  expect(await note.evaluate(el => !el.dispatchEvent(new Event("selectstart", {bubbles:true,cancelable:true})))).toBe(true);
+  if (touch) await note.tap(); else await note.click();
+  await expect(labels.nth(1)).toHaveClass(/piano-note-active/);
+  expect(await labels.nth(1).evaluate(el => getComputedStyle(el).backgroundColor)).toBe("rgb(255, 225, 232)");
+  expect(await page.evaluate(() => getSelection().toString())).toBe("");
+  await expect(page.locator("#outerScale .piano-note-active")).toHaveCount(0);
+  await dock.getByRole("button",{name:"2 octaves",exact:true}).click();
+  // Upper-octave degree 8 maps to degree 1, just like the lower octave.
+  if (touch) await keys.nth(8).tap(); else await keys.nth(8).click();
+  await expect(labels.nth(1)).toHaveClass(/piano-note-active/);
+  await expect(page.locator("#outerScale .piano-note-active")).toHaveCount(0);
+  if (touch) await keys.last().tap(); else await keys.last().click();
+  await expect(labels.first()).toHaveClass(/piano-note-active/);
+  await expect(page.locator("#outerScale .piano-note-active")).toHaveCount(0);
+  // Synchronous dispatch makes the overlapping-note check deterministic.
+  const active = await page.evaluate(() => {
+    const pads = document.querySelectorAll("#scaleKeyboardKeys button");
+    for (const i of [1,8,2]) pads[i].dispatchEvent(new PointerEvent("pointerdown",{bubbles:true,cancelable:true,button:0,pointerType:"touch"}));
+    return [...document.querySelectorAll("#outerScale .dynamic-label")].flatMap((el,i) => el.classList.contains("piano-note-active") ? [i] : []);
+  });
+  expect(active).toEqual([1,2]);
+  await page.locator("#scaleSelector").selectOption("mahur");
+  await expect(page.locator("#outerScale .piano-note-active")).toHaveCount(0);
+  await expect(dock.locator(".key-sounding")).toHaveCount(0);
+  await dock.locator("#scaleKeyboardClose").click();
+  await expect(page.locator("#outerScale .piano-note-active")).toHaveCount(0);
+});

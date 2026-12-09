@@ -54,3 +54,16 @@ test("publication preview never expands the mobile viewport with or without the 
   expect(base.img).toBeCloseTo(themed.img,1);
  }
 });
+
+
+test("retired foreground art is absent while the original backgrounds and icons still resolve", async ({page}) => {
+  for (const asset of ["isfahan-paper.webp","isfahan-arabesque-fine.svg"]) {
+    expect((await page.request.get("/assets/theme/"+asset)).ok()).toBe(true);
+  }
+  for (const asset of ["isfahan-katibeh-fine.svg","isfahan-crown-v2.svg","isfahan-spray-v2.svg","isfahan-footer-wide-v2.svg","isfahan-bud-v2.svg"]) {
+    expect((await page.request.get("/assets/theme/"+asset)).status()).toBe(404);
+  }
+  for (const asset of ["images/aboutBackground.png","icons/icon-192x192.png","icons/myapp_icon.svg"]) {
+    expect((await page.request.get("/assets/"+asset)).ok()).toBe(true);
+  }
+});

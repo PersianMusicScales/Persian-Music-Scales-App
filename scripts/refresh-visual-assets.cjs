@@ -75,18 +75,29 @@ async function main(){
   write("assets/screenshots/screenshot-1.png",mobilePng);
   write("docs/isfahan-blue/mobile.webp",await webp(mp,mobilePng));
   manifest.screenshots[0].sizes=pngSize(mobilePng);
+  await mp.locator("#scaleKeyboardButton").click();
+  await mp.locator("#scaleKeyboardDialog").waitFor({state:"visible"});
+  await ready(mp);
+  write("docs/isfahan-blue/keyboard-mobile.webp",await webp(mp,await screenshot(mp)));
   await mobile.close();
 
   const desktop=await context({viewport:{width:1440,height:960},deviceScaleFactor:1,permissions:["microphone"]});
   const dp=await desktop.newPage();await openScales(dp);
   const desktopPng=await screenshot(dp);
   write("docs/isfahan-blue/desktop.webp",await webp(dp,desktopPng));
+  await dp.locator("#scaleKeyboardButton").click();
+  await dp.locator("#scaleKeyboardDialog").waitFor({state:"visible"});
+  await dp.locator('#scaleKeyboardRange [data-octaves="2"]').click();
+  await ready(dp);
+  write("docs/isfahan-blue/keyboard-desktop.webp",await webp(dp,await screenshot(dp)));
+  await dp.locator("#scaleKeyboardClose").click();
   await dp.locator("#analysisComboToggle").click();
   await dp.locator("#openAudioAnalyzer").click();
   await dp.waitForFunction(()=>document.querySelector("#audioAnalyzerDrawer").getAttribute("aria-hidden")==="false");
   await ready(dp);
   const analyzer=await screenshot(dp);
   write("assets/screenshots/screenshot-3.png",analyzer);
+  write("docs/isfahan-blue/analyzer.webp",await webp(dp,analyzer));
   manifest.screenshots[2].sizes=pngSize(analyzer);
   await dp.goto(origin+"/htmls/tuner.html?lang=en",{waitUntil:"domcontentloaded"});
   await dp.locator(".notes-list .note").first().waitFor({state:"attached"});
@@ -97,6 +108,12 @@ async function main(){
   const tuner=await screenshot(dp);
   write("assets/screenshots/screenshot-2.png",tuner);
   manifest.screenshots[1].sizes=pngSize(tuner);
+  write("docs/isfahan-blue/tuner.webp",await webp(dp,tuner));
+  for (const [url,name] of [["/htmls/about.html","about"],["/reference/index.html","reference"]]) {
+   await dp.goto(origin+url+"?lang=en",{waitUntil:"domcontentloaded"});
+   await ready(dp);
+   write("docs/isfahan-blue/"+name+".webp",await webp(dp,await screenshot(dp)));
+  }
   await desktop.close();
 
   const diagrams=await context({viewport:{width:1440,height:960},deviceScaleFactor:3});
@@ -127,9 +144,9 @@ async function main(){
   const social=await context({viewport:{width:1200,height:630},deviceScaleFactor:1});
   const sp=await social.newPage();
   const arab=data(read("assets/theme/isfahan-arabesque-fine.svg"),"image/svg+xml");
-  const frame=data(read("assets/theme/isfahan-katibeh-fine.svg"),"image/svg+xml");
+  const paper=data(read("assets/theme/isfahan-paper.webp"),"image/webp");
   const logo=data(read("assets/icons/icon-192x192.png"));
-  await sp.setContent('<!doctype html><meta charset="utf-8"><style>*{box-sizing:border-box}body{margin:0;width:1200px;height:630px;color:#132d53;font-family:Arial,sans-serif;background:radial-gradient(ellipse at 53% 45%,#fff8edf0,#faf1df22),url('+arab+') center/260px 260px,#faf3e6;display:grid;grid-template-columns:610px 590px;align-items:center}body:before{content:"";position:absolute;inset:15px;border:1px solid #bc853c;pointer-events:none}section{padding:42px 28px 42px 48px;text-align:center}header{height:112px;background:url('+frame+') center/100% 100% no-repeat;display:grid;place-items:center;padding:0 40px}h1{font:bold 40px/1.1 Georgia,serif;margin:0}p{font-size:23px;line-height:1.45;margin:22px 0;color:#3e5164}.logo{width:72px;height:72px;object-fit:contain;margin:0 auto 20px;display:block}.diagram{display:block;width:500px;height:500px;object-fit:contain;border-radius:20px;margin:auto;border:1px solid #c9a466;background:#fff8ed}.foot{font-size:17px;letter-spacing:.03em;color:#80582d}</style><section><img class="logo" src="'+logo+'" alt=""><header><h1>Persian Music Scales</h1></header><p>Dastgah · Microtones · Scale Explorer<br>Playback · Tuner · Audio Analysis</p><p class="foot">Interactive Persian music theory</p></section><img class="diagram" src="'+data(square)+'" alt="Actual Shur scale diagram">');
+  await sp.setContent('<!doctype html><meta charset="utf-8"><style>*{box-sizing:border-box}body{margin:0;width:1200px;height:630px;color:#132d53;font-family:Arial,sans-serif;background:radial-gradient(ellipse at 53% 45%,#fff8edf0,#faf1df22),url('+arab+') center/260px 260px,linear-gradient(90deg,#f8ecd5aa,#fff8edf2 34%,#fff8edf2 66%,#f8ecd5aa),url('+paper+') center/94px 92px,#faf3e6;display:grid;grid-template-columns:610px 590px;align-items:center}section{padding:42px 28px 42px 48px;text-align:center}header{display:grid;place-items:center;padding:0 12px}h1{font:650 46px/1.15 system-ui,sans-serif;margin:0}p{font-size:23px;line-height:1.45;margin:22px 0;color:#3e5164}.logo{width:72px;height:72px;object-fit:contain;margin:0 auto 20px;display:block}.diagram{display:block;width:500px;height:500px;object-fit:contain;border-radius:20px;margin:auto;border:1px solid #b58b4f55;background:#fff8ed}.foot{font-size:17px;letter-spacing:.03em;color:#80582d}</style><section><img class="logo" src="'+logo+'" alt=""><header><h1>Persian Music Scales</h1></header><p>Dastgah · Microtones · Scale Explorer<br>Playback · Tuner · Audio Analysis</p><p class="foot">Interactive Persian music theory</p></section><img class="diagram" src="'+data(square)+'" alt="Actual Shur scale diagram">');
   await sp.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.images].map(i=>i.decode()))});
   await ready(sp);
   write("assets/images/og-image.jpg",await sp.screenshot({type:"jpeg",quality:94,animations:"disabled",scale:"css"}));
@@ -145,7 +162,8 @@ async function main(){
   assert.equal(panels,3,"All three Guide language panels must be updated");
   write("htmls/guide.html",guide);
   write("manifest.json",JSON.stringify(manifest,null,2)+"\n");
-  let sw=read("service-worker.js").toString().replace("v58-isfahan-public-assets","v59-isfahan-captured-assets");
+  // Cache revision is managed by the source release, not by screenshot generation.
+  let sw=read("service-worker.js").toString();
   for(const lang of ["fr","fa"])for(const name of ["diatonic-circle","persian-scale","example"]){
    const asset="./assets/images/"+name+"-"+lang+".png";
    if(!sw.includes('"'+asset+'"'))sw=sw.replace('  "./assets/images/example.png",','  "./assets/images/example.png",\n  "'+asset+'",');

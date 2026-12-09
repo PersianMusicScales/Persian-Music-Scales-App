@@ -136,6 +136,7 @@ test("capture matched baseline and candidate at requested display sizes", async 
   test.setTimeout(360000);
   const fs = require("node:fs");
   const path = require("node:path");
+  // The baseline is the approved minimal interface immediately before asset cleanup.
   const baseline = fs.readFileSync(path.join(__dirname, "fixtures", "isfahan-blue-baseline.css"), "utf8");
   const dir = path.join(__dirname, "..", "isfahan-review", "matched-comparison");
   fs.mkdirSync(dir,{recursive:true});
@@ -154,7 +155,7 @@ test("capture matched baseline and candidate at requested display sizes", async 
           const geometry=await page.evaluate(()=>Object.fromEntries(["#circleContainer",".scale-controls",".scale-reference-row",".play-button-container",".bottom-nav"].map(s=>{const r=document.querySelector(s).getBoundingClientRect();return [s,[r.x,r.y,r.width,r.height]]})));
           if(variant==="before")beforeGeometry=geometry;
           else for(const [selector,values] of Object.entries(geometry))values.forEach((value,i)=>{
-            // Header height deliberately changed; compare workspace geometry relative to the circle.
+            // Compare workspace geometry relative to the circle; preserve the approved layout.
             const before=beforeGeometry[selector][i];
             const shift=i===1 && selector!==".bottom-nav" ? geometry["#circleContainer"][1]-beforeGeometry["#circleContainer"][1] : 0;
             expect(Math.abs(value-before-shift),selector).toBeLessThanOrEqual(1);
@@ -162,7 +163,7 @@ test("capture matched baseline and candidate at requested display sizes", async 
           const prefix=path.join(dir,name+"-"+lang+"-"+variant);
           await page.screenshot({path:prefix+".png",animations:"disabled",scale:"device"});
           if(dpr===3)await page.screenshot({path:prefix+"-css-size.png",animations:"disabled",scale:"css"});
-          await page.locator("body > header").screenshot({path:prefix+"-crown.png",animations:"disabled",scale:"device"});
+          await page.locator("body > header").screenshot({path:prefix+"-header.png",animations:"disabled",scale:"device"});
         } finally {await context.close();}
       }
     }

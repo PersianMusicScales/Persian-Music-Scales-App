@@ -1001,11 +1001,6 @@
     return false;
   }
 
-  function openQuickFinder() {
-    expandAnalysisCombo(true);
-    updateMicrophonePrompt();
-  }
-
   function closeQuickFinder({ restoreFocus = false, cancelRecording = true } = {}) {
     if (cancelRecording && (state.recorder.recording || state.recorder.starting)) {
       cancelMicrophoneRecording({ announce: false });

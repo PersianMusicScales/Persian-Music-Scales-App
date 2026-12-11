@@ -136,11 +136,6 @@
     for (const [key, val] of Object.entries(attrs || {})) el.setAttribute(key, String(val));
     return el;
   }
-  function drawText(svg, value, attrs) {
-    const t = element("text", attrs);
-    t.textContent = value;
-    svg.appendChild(t);
-  }
 
   // A deliberate staff position for each letter in treble-clef notation,
   // following conventional flat/sharp vertical order (not sorted by pitch).

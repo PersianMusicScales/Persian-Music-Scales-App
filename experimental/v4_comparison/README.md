@@ -4,8 +4,8 @@ The public audio analyzer and the Windows listening tool compare the opening wit
 
 ## Start on Windows
 
-1. Download and extract the ZIP of this PR branch. Keep your original **KDC-v1.0.zip** compressed.
-2. Double-click **START_V4_COMPARISON.cmd** in the extracted PR folder. On a PC where the old study folder was deleted, it uses system Python 3.10 or newer to create a private environment under **%LOCALAPPDATA%\PersianMusicScales\V4Comparison**. The first launch requires internet access for missing Python packages. Setup supplies FFmpeg in this environment if needed.
+1. Download and extract the repository ZIP from **Code → Download ZIP**. Keep your original **KDC-v1.0.zip** compressed.
+2. Double-click **START_V4_COMPARISON.cmd** in the extracted repository folder. On a PC where the old study folder was deleted, it uses system Python 3.10 or newer to create a private environment under **%LOCALAPPDATA%\PersianMusicScales\V4Comparison**. The first launch requires internet access for missing Python packages. Setup supplies FFmpeg in this environment if needed.
 3. In the file picker, select **KDC-v1.0.zip**. You can also drag this ZIP onto the launcher. The terminal shows progress through the 49 development recordings. If interrupted, reopen the launcher and choose the same ZIP to resume. After a successful rebuild, double-clicking the launcher reuses the verified local features.
 4. In the browser page that opens, choose one of your own recordings. Enter an optional case ID and its known mode before clicking **Compare recording**. Use **Play** next to a passage to hear what contributed to its result.
 5. **Save comparison JSON** downloads both rankings and the passage scores and timestamps. The audio stays on your PC. Keep the terminal open while listening. Close it to stop the server.
